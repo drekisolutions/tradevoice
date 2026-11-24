@@ -45,6 +45,7 @@ Thumbs.db
 .vercel/
 supabase/.temp/
 scratch/
+store-assets/
 _expo_tmp/
 
 # TypeScript

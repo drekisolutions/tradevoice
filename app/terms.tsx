@@ -26,12 +26,12 @@ const TERMS_SECTIONS = [
   {
     title: '1. Acceptance of Terms',
     body:
-      'By downloading or using TradeVoice, you agree to these Terms of Service with Moser Holdings LLC / Dreki Solutions ("we", "us", "our"). If you do not agree, do not use the App.',
+      'By downloading or using WorkVoice, you agree to these Terms of Service with Moser Holdings LLC / Dreki Solutions ("we", "us", "our"). If you do not agree, do not use the App.',
   },
   {
     title: '2. Free Tier & Google Play Subscriptions',
     body:
-      'TradeVoice includes 2 free created invoices so you can test the full voice-to-PDF workflow. Unlimited invoicing, payment reminders, custom missed-call templates, Lead-Save History, and cloud sync require an active TradeVoice Pro subscription ($129.00/year with a 3-day free trial, or $14.99/month, or localized pricing displayed in Google Play).',
+      'WorkVoice includes 2 free created invoices so you can test the full voice-to-PDF workflow. Unlimited invoicing, payment reminders, custom missed-call templates, Lead-Save History, and cloud sync require an active WorkVoice Pro subscription ($129.00/year with a 3-day free trial, or $14.99/month, or localized pricing displayed in Google Play).',
   },
   {
     title: '3. Auto-Renewal & Cancellation',
@@ -41,17 +41,17 @@ const TERMS_SECTIONS = [
   {
     title: '4. Invoicing, Tax & Trade Licensing Disclaimer',
     body:
-      'TradeVoice is a productivity tool designed to help solo tradespeople draft invoices and customer replies faster. Automated voice transcription and line-item parsing (both local and AI-assisted) may misinterpret spoken amounts, quantities, tax rates, or customer details.\n\nYou are solely responsible for reviewing and verifying all invoice line items, unit prices, subtotal and sales tax calculations, payment links, contract terms, and compliance with applicable state/local contractor licensing and tax laws before sending any invoice or PDF to a customer.',
+      'WorkVoice is a productivity tool designed to help solo tradespeople draft invoices and customer replies faster. Automated voice transcription and line-item parsing (both local and AI-assisted) may misinterpret spoken amounts, quantities, tax rates, or customer details.\n\nYou are solely responsible for reviewing and verifying all invoice line items, unit prices, subtotal and sales tax calculations, payment links, contract terms, and compliance with applicable state/local contractor licensing and tax laws before sending any invoice or PDF to a customer.',
   },
   {
     title: '5. Acceptable Use',
     body:
-      'You agree to use TradeVoice only for lawful business invoicing and legitimate customer communications. You must not use the App or its SMS/WhatsApp templates to send unsolicited bulk spam or unlawful messages.',
+      'You agree to use WorkVoice only for lawful business invoicing and legitimate customer communications. You must not use the App or its SMS/WhatsApp templates to send unsolicited bulk spam or unlawful messages.',
   },
   {
     title: '6. Disclaimer of Warranties & Limitation of Liability',
     body:
-      'TradeVoice is provided "as is" and "as available" without warranties of any kind. To the maximum extent permitted by law, Moser Holdings LLC / Dreki Solutions shall not be liable for any indirect, incidental, lost-profit, or consequential damages arising from invoice errors, missed communications, or service interruptions, and our aggregate liability shall not exceed the subscription fees paid by you in the 12 months preceding the claim.',
+      'WorkVoice is provided "as is" and "as available" without warranties of any kind. To the maximum extent permitted by law, Moser Holdings LLC / Dreki Solutions shall not be liable for any indirect, incidental, lost-profit, or consequential damages arising from invoice errors, missed communications, or service interruptions, and our aggregate liability shall not exceed the subscription fees paid by you in the 12 months preceding the claim.',
   },
   {
     title: '7. Contact',
@@ -78,7 +78,7 @@ export default function TermsOfServiceScreen() {
     <View style={[styles.screen, { backgroundColor: theme.colors.bgCanvas }]}>
       <ScreenHeader
         title="TERMS OF SERVICE"
-        subtitle={`TradeVoice • Effective ${EFFECTIVE_DATE}`}
+        subtitle={`WorkVoice • Effective ${EFFECTIVE_DATE}`}
         safeTop
         leftAction={
           <Pressable
@@ -135,7 +135,7 @@ export default function TermsOfServiceScreen() {
                   { fontFamily: theme.fonts.monoMedium },
                 ]}
               >
-                TradeVoice Service Agreement • {SUPPORT_EMAIL}
+                WorkVoice Service Agreement • {SUPPORT_EMAIL}
               </Text>
             </View>
           </View>
@@ -180,7 +180,7 @@ export default function TermsOfServiceScreen() {
             onPress={() =>
               void Linking.openURL(
                 `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-                  'TradeVoice Support Inquiry'
+                  'WorkVoice Support Inquiry'
                 )}`
               )
             }

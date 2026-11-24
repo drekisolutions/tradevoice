@@ -18,7 +18,7 @@ export default function NotFoundScreen() {
     <View style={[styles.screen, { backgroundColor: theme.colors.bgCanvas }]}>
       <ScreenHeader
         title="ROUTE NOT FOUND"
-        subtitle="TradeVoice Cab Navigation"
+        subtitle="WorkVoice Cab Navigation"
         showBrandMark
         safeTop
       />
@@ -27,7 +27,7 @@ export default function NotFoundScreen() {
           <EmptyWorkshopState
             variant="generic"
             title="Wrong Turn on the Route"
-            description="That TradeVoice page does not exist. Head back to the Truck-Cab Mic screen."
+            description="That WorkVoice page does not exist. Head back to the Truck-Cab Mic screen."
             actionLabel="Return to Truck Cab"
             actionIcon={Home}
             onAction={() => router.replace('/')}

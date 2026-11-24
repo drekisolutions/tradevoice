@@ -838,7 +838,7 @@ export default function LeadsScreen() {
                     { fontFamily: theme.fonts.sansRegular },
                   ]}
                 >
-                  Upgrade to TradeVoice Pro to unlock custom missed-call templates and your persistent Lead-Save History log (`Sent` → `Booked` → `Archived`).
+                  Upgrade to WorkVoice Pro to unlock custom missed-call templates and your persistent Lead-Save History log (`Sent` → `Booked` → `Archived`).
                   {leadRecoveryLogs.length > 0
                     ? ` (${leadRecoveryLogs.length} local ${leadRecoveryLogs.length === 1 ? 'reply' : 'replies'} recorded)`
                     : ''}

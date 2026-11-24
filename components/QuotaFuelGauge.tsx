@@ -204,7 +204,7 @@ export function QuotaFuelGauge({
       android_ripple={{ color: 'rgba(255, 255, 255, 0.16)', borderless: false }}
       accessibilityRole="button"
       accessibilityLabel={
-        isPro ? 'TradeVoice Pro unlimited plan' : `${labelText}. Tap to upgrade.`
+        isPro ? 'WorkVoice Pro unlimited plan' : `${labelText}. Tap to upgrade.`
       }
       style={({ pressed }) => [
         styles.pressableWrap,

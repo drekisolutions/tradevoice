@@ -195,7 +195,7 @@ export function buildInvoiceHtml(invoice: Invoice, profile: BusinessProfile): st
   const totalCents = invoice.line_items.length > 0 ? totals.totalCents : invoice.total_cents;
 
   const badge = getStatusBadgeMeta(invoice);
-  const safeTradeName = escapeHtml(profile.trade_name || 'TradeVoice Shop');
+  const safeTradeName = escapeHtml(profile.trade_name || 'WorkVoice Shop');
   const safeOwnerName = escapeHtml(profile.owner_name || '');
   const safeShopPhone = escapeHtml(profile.phone || '');
   const safeShopEmail = escapeHtml(profile.email || '');
@@ -518,7 +518,7 @@ export function buildInvoiceHtml(invoice: Invoice, profile: BusinessProfile): st
 
     <div class="footer">
       <span>Thank you for your business.</span>
-      <span class="mono">Generated with TradeVoice</span>
+      <span class="mono">Generated with WorkVoice</span>
     </div>
   </div>
 </body>

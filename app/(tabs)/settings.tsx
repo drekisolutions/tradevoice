@@ -69,12 +69,12 @@ const TRADE_CATEGORIES: { id: TradeCategory; label: string }[] = [
 ];
 
 function computeCrestInitials(tradeName: string, ownerName: string): string {
-  const source = (tradeName || ownerName || 'TV').trim();
+  const source = (tradeName || ownerName || 'WV').trim();
   const words = source.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
     return `${words[0][0]}${words[1][0]}`.toUpperCase();
   }
-  return source.slice(0, 2).toUpperCase() || 'TV';
+  return source.slice(0, 2).toUpperCase() || 'WV';
 }
 
 export default function SettingsScreen() {
@@ -196,12 +196,12 @@ export default function SettingsScreen() {
         triggerHaptic('success');
         showAlert(
           'Pro Subscription Restored',
-          'Your TradeVoice Pro entitlement is now active on this device.'
+          'Your WorkVoice Pro entitlement is now active on this device.'
         );
       } else if (res.ok) {
         showAlert(
           'No Active Subscription',
-          'No active TradeVoice Pro subscription was found for this Google Play account.'
+          'No active WorkVoice Pro subscription was found for this Google Play account.'
         );
       } else {
         showAlert(
@@ -335,7 +335,7 @@ export default function SettingsScreen() {
       triggerHaptic('success');
       showAlert(
         'Data Deleted',
-        'Your TradeVoice account and local data have been permanently deleted.'
+        'Your WorkVoice account and local data have been permanently deleted.'
       );
       router.replace('/onboarding');
     } finally {
@@ -839,7 +839,7 @@ export default function SettingsScreen() {
                     { color: theme.colors.textPrimary },
                   ]}
                 >
-                  {isPremium ? 'TradeVoice Pro' : 'Free — 2 Invoices'}
+                  {isPremium ? 'WorkVoice Pro' : 'Free — 2 Invoices'}
                 </Text>
                 <Text
                   style={[

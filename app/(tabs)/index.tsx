@@ -451,7 +451,7 @@ export default function VoiceCabScreen() {
   };
 
   const shopDisplayName =
-    businessProfile.trade_name?.trim() || 'TRADEVOICE';
+    businessProfile.trade_name?.trim() || 'WORKVOICE';
   const cabSubtitle = businessProfile.owner_name?.trim()
     ? `${businessProfile.owner_name.trim()} • Cab Console`
     : 'Truck-Cab Voice Invoicer';
@@ -1135,7 +1135,7 @@ export default function VoiceCabScreen() {
                   },
                 ]}
               >
-                TradeVoice • Built for solo tradespeople
+                WorkVoice • Built for solo tradespeople
               </Text>
               <View style={styles.webFooterLinks}>
                 <Pressable

@@ -13,7 +13,7 @@ export interface BrandMarkProps {
 }
 
 /**
- * TradeVoice BrandMark:
+ * WorkVoice BrandMark:
  * Three ascending Safety Signal Orange (#EA580C) soundwave bars
  * paired with a Work-Order Cream (#FAF7F0) folded-corner ticket
  * featuring an angled wrench-jaw negative-space notch.
@@ -48,7 +48,7 @@ export function BrandMark({
     <View
       style={[styles.container, style]}
       accessibilityRole="image"
-      accessibilityLabel="TradeVoice emblem"
+      accessibilityLabel="WorkVoice emblem"
     >
       <Svg width={size} height={size} viewBox="0 0 64 64">
         {variant === 'dark-tile' && (
@@ -123,7 +123,7 @@ export function BrandMark({
               },
             ]}
           >
-            TRADE
+            WORK
             <Text style={{ color: primitives.colors.safetySignalOrange }}>
               VOICE
             </Text>

@@ -398,7 +398,7 @@ export default function InvoiceDetailScreen() {
           {/* Physical Shop-Ticket Paper Card */}
           <PerforatedTicketCard
             ticketNumber={invoice.invoice_number}
-            shopName={businessProfile.trade_name || 'TRADEVOICE SHOP'}
+            shopName={businessProfile.trade_name || 'WORKVOICE SHOP'}
             ticketDate={`ISSUED ${invoice.created_at.slice(0, 10)}`}
             surface="paper"
             headerRight={
@@ -1305,3 +1305,4 @@ const styles = StyleSheet.create({
     marginTop: primitives.space.xs,
   },
 });
+

@@ -8,6 +8,7 @@ supabase/
 tests/
 docs/
 scratch/
+store-assets/
 _expo_tmp/
 .env
 .env.*

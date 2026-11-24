@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "TradeVoice",
+    "name": "WorkVoice",
     "slug": "tradevoice",
     "owner": "dreki_solutions",
     "scheme": "tradevoice",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -12,13 +12,13 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.drekisolutions.tradevoice",
       "infoPlist": {
-        "NSSpeechRecognitionUsageDescription": "Allow TradeVoice to use speech recognition to transcribe your voice job notes.",
-        "NSMicrophoneUsageDescription": "Allow TradeVoice to access your microphone so you can dictate job summaries into itemized invoices."
+        "NSSpeechRecognitionUsageDescription": "Allow WorkVoice to use speech recognition to transcribe your voice job notes.",
+        "NSMicrophoneUsageDescription": "Allow WorkVoice to access your microphone so you can dictate job summaries into itemized invoices."
       }
     },
     "android": {
       "package": "com.drekisolutions.tradevoice",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1C1917"
@@ -41,8 +41,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Allow TradeVoice to access your microphone so you can dictate job summaries into itemized invoices.",
-          "speechRecognitionPermission": "Allow TradeVoice to use speech recognition to transcribe your voice job notes.",
+          "microphonePermission": "Allow WorkVoice to access your microphone so you can dictate job summaries into itemized invoices.",
+          "speechRecognitionPermission": "Allow WorkVoice to use speech recognition to transcribe your voice job notes.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
           ]

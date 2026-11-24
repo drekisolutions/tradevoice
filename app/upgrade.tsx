@@ -131,7 +131,7 @@ export default function UpgradeScreen() {
         setPlan('premium');
         triggerHaptic('success');
         showAlert(
-          'TradeVoice Pro Active',
+          'WorkVoice Pro Active',
           'Unlimited Voice-to-PDF invoices, payment reminders, custom lead templates, and cloud backup are now unlocked.'
         );
         handleClose();
@@ -159,13 +159,13 @@ export default function UpgradeScreen() {
         triggerHaptic('success');
         showAlert(
           'Pro Subscription Restored',
-          'Your TradeVoice Pro access is active on this device.'
+          'Your WorkVoice Pro access is active on this device.'
         );
         handleClose();
       } else if (result.ok) {
         showAlert(
           'No Active Subscription',
-          'No active TradeVoice Pro subscription was found for this Google Play account.'
+          'No active WorkVoice Pro subscription was found for this Google Play account.'
         );
       } else {
         showAlert(
@@ -246,7 +246,7 @@ export default function UpgradeScreen() {
             >
               {isAtQuota
                 ? '2 FREE INVOICES USED — UNLOCK UNLIMITED'
-                : 'TRADEVOICE PRO — BUILT FOR THE TRUCK CAB'}
+                : 'WORKVOICE PRO — BUILT FOR THE TRUCK CAB'}
             </Text>
 
             <Text
@@ -488,7 +488,7 @@ export default function UpgradeScreen() {
             <IndustrialButton
               label={
                 isAlreadyPro
-                  ? 'TradeVoice Pro Active'
+                  ? 'WorkVoice Pro Active'
                   : selectedTerm === 'annual'
                     ? 'Start 3-Day Free Trial'
                     : 'Continue with Monthly'

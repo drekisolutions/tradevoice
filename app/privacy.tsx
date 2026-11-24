@@ -26,12 +26,12 @@ const PRIVACY_SECTIONS = [
   {
     title: '1. Operator & Contact Information',
     body:
-      'TradeVoice ("the App") is operated by Moser Holdings LLC / Dreki Solutions ("we", "us", "our"). If you have any privacy questions, data access requests, or deletion requests, contact us at dreki.solutions@gmail.com.',
+      'WorkVoice ("the App") is operated by Moser Holdings LLC / Dreki Solutions ("we", "us", "our"). If you have any privacy questions, data access requests, or deletion requests, contact us at dreki.solutions@gmail.com.',
   },
   {
     title: '2. Voice Dictation & Transcript Processing',
     body:
-      'TradeVoice requests Android microphone permission (RECORD_AUDIO) only when you press the Voice Mic button to dictate a job note. Speech recognition converts your spoken words into editable text. Your transcript is parsed locally on-device using our deterministic parser. When you are signed in and online, the text transcript (never raw background audio recordings) may be sent over encrypted HTTPS to our Supabase Edge Function (parse-voice-invoice) and AI structuring subprocessor solely to extract customer name, phone, and line items into your invoice draft.',
+      'WorkVoice requests Android microphone permission (RECORD_AUDIO) only when you press the Voice Mic button to dictate a job note. Speech recognition converts your spoken words into editable text. Your transcript is parsed locally on-device using our deterministic parser. When you are signed in and online, the text transcript (never raw background audio recordings) may be sent over encrypted HTTPS to our Supabase Edge Function (parse-voice-invoice) and AI structuring subprocessor solely to extract customer name, phone, and line items into your invoice draft.',
   },
   {
     title: '3. Local-First Storage & Optional Cloud Sync',
@@ -41,22 +41,22 @@ const PRIVACY_SECTIONS = [
   {
     title: '4. Google Play Billing & RevenueCat',
     body:
-      'TradeVoice Pro subscriptions are processed exclusively through Google Play Billing and managed via RevenueCat. We receive subscription status and entitlement metadata (such as whether your "premium" entitlement is active) tied to an app user identifier. TradeVoice never collects, processes, or stores credit card or bank payment credentials.',
+      'WorkVoice Pro subscriptions are processed exclusively through Google Play Billing and managed via RevenueCat. We receive subscription status and entitlement metadata (such as whether your "premium" entitlement is active) tied to an app user identifier. WorkVoice never collects, processes, or stores credit card or bank payment credentials.',
   },
   {
     title: '5. SMS & WhatsApp Launch (No Call Log or SMS Scraping)',
     body:
-      'When you tap Text SMS or WhatsApp on an invoice or missed-call template, TradeVoice opens your device’s native SMS or WhatsApp app pre-filled with your message using standard sms: or https://wa.me/ links. TradeVoice does NOT request READ_CALL_LOG, PROCESS_OUTGOING_CALLS, or background SEND_SMS permissions, and never reads your call history, contacts list, or inbox messages.',
+      'When you tap Text SMS or WhatsApp on an invoice or missed-call template, WorkVoice opens your device’s native SMS or WhatsApp app pre-filled with your message using standard sms: or https://wa.me/ links. WorkVoice does NOT request READ_CALL_LOG, PROCESS_OUTGOING_CALLS, or background SEND_SMS permissions, and never reads your call history, contacts list, or inbox messages.',
   },
   {
     title: '6. Data Retention',
     body:
-      'Local data remains on your device until you clear app storage, uninstall TradeVoice, or delete your data inside Settings. Cloud-synced records remain in your Supabase account until you delete individual invoices/templates or permanently delete your account.',
+      'Local data remains on your device until you clear app storage, uninstall WorkVoice, or delete your data inside Settings. Cloud-synced records remain in your Supabase account until you delete individual invoices/templates or permanently delete your account.',
   },
   {
     title: '7. How to Delete Your Account & Data',
     body:
-      'You can permanently delete all local and cloud account data at any time using either method:\n• In-App Deletion: Open TradeVoice → Settings → tap "Delete Account & Local Data". This immediately deletes your business profile, invoices, lead templates, lead logs, and authentication record via our delete-account server function and wipes local storage.\n• Email Deletion Request: Email dreki.solutions@gmail.com from your account email with the subject "TradeVoice Account Deletion" and we will purge your cloud account and confirm within 7 business days.',
+      'You can permanently delete all local and cloud account data at any time using either method:\n• In-App Deletion: Open WorkVoice → Settings → tap "Delete Account & Local Data". This immediately deletes your business profile, invoices, lead templates, lead logs, and authentication record via our delete-account server function and wipes local storage.\n• Email Deletion Request: Email dreki.solutions@gmail.com from your account email with the subject "WorkVoice Account Deletion" and we will purge your cloud account and confirm within 7 business days.',
   },
 ] as const;
 
@@ -78,7 +78,7 @@ export default function PrivacyPolicyScreen() {
     <View style={[styles.screen, { backgroundColor: theme.colors.bgCanvas }]}>
       <ScreenHeader
         title="PRIVACY POLICY"
-        subtitle={`TradeVoice • Effective ${EFFECTIVE_DATE}`}
+        subtitle={`WorkVoice • Effective ${EFFECTIVE_DATE}`}
         safeTop
         leftAction={
           <Pressable
@@ -189,7 +189,7 @@ export default function PrivacyPolicyScreen() {
               onPress={() =>
                 void Linking.openURL(
                   `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-                    'TradeVoice Privacy / Deletion Request'
+                    'WorkVoice Privacy / Deletion Request'
                   )}`
                 )
               }
