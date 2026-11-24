@@ -6,7 +6,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BellRing,
@@ -73,6 +74,7 @@ const PRO_FEATURES = [
 
 export default function UpgradeScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const theme = useTradeTheme('dark');
 
@@ -183,6 +185,7 @@ export default function UpgradeScreen() {
         { backgroundColor: primitives.colors.forgedCarbon },
       ]}
     >
+      {isFocused ? <StatusBar style="light" /> : null}
       {/* Top Cab Header */}
       <View
         style={[

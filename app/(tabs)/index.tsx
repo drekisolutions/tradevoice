@@ -9,7 +9,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import {
   Calendar,
   CircleCheck,
@@ -118,6 +119,7 @@ function formatParseBadge(source: ParseSource): string {
 export default function VoiceCabScreen() {
   const theme = useTradeTheme();
   const router = useRouter();
+  const isFocused = useIsFocused();
 
   const plan = useTradeVoiceStore((state) => state.plan);
   const invoicesCreatedCount = useTradeVoiceStore(
@@ -459,6 +461,7 @@ export default function VoiceCabScreen() {
       style={[styles.root, { backgroundColor: theme.colors.bgCanvas }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      {isFocused ? <StatusBar style="light" /> : null}
       <ScreenHeader
         variant="cab-dark"
         safeTop
@@ -1559,3 +1562,4 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
 });
+

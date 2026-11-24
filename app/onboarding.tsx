@@ -9,7 +9,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
@@ -51,6 +52,7 @@ const TRADE_OPTIONS: { id: TradeCategory; label: string }[] = [
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const theme = useTradeTheme();
 
@@ -107,6 +109,7 @@ export default function OnboardingScreen() {
         },
       ]}
     >
+      {isFocused ? <StatusBar style={step === 1 ? 'light' : 'auto'} /> : null}
       {/* Top Progress Rail */}
       <View
         style={[
