@@ -10,7 +10,11 @@
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.drekisolutions.tradevoice"
+      "bundleIdentifier": "com.drekisolutions.tradevoice",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Allow TradeVoice to use speech recognition to transcribe your voice job notes.",
+        "NSMicrophoneUsageDescription": "Allow TradeVoice to access your microphone so you can dictate job summaries into itemized invoices."
+      }
     },
     "android": {
       "package": "com.drekisolutions.tradevoice",
@@ -53,6 +57,16 @@
           "imageWidth": 200
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0da0ff2e-e43e-4101-a1bf-66e5cf006267"
+      }
+    }
   }
 }
