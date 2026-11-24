@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+/ios
+/android
+*.orig.*
+*.aab
+*.apk
+*.jks
+*.keystore
+*.der
+*.pem
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env & Secrets
+.env
+.env.*
+!.env.example
+*service-account*.json
+
+# Tooling & Temp
+.vercel/
+supabase/.temp/
+scratch/
+_expo_tmp/
+
+# TypeScript
+*.tsbuildinfo

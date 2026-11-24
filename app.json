@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "TradeVoice",
+    "slug": "tradevoice",
+    "owner": "dreki_solutions",
+    "scheme": "tradevoice",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.drekisolutions.tradevoice"
+    },
+    "android": {
+      "package": "com.drekisolutions.tradevoice",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1C1917"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      "expo-sharing",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow TradeVoice to access your microphone so you can dictate job summaries into itemized invoices.",
+          "speechRecognitionPermission": "Allow TradeVoice to use speech recognition to transcribe your voice job notes.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#1C1917",
+          "imageWidth": 200
+        }
+      ]
+    ]
+  }
+}
