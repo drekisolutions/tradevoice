@@ -1,14 +1,18 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Mic, PhoneMissed, Settings } from 'lucide-react-native';
 
+import { useWebCabStore } from '../../components/landing/webCabStore';
 import { useTradeTheme } from '../../components/useTradeTheme';
 import { iconSizes, layout, primitives } from '../../constants/theme';
 
 export default function TabsLayout() {
   const theme = useTradeTheme();
   const insets = useSafeAreaInsets();
+  const isWebCabOpen = useWebCabStore((state) => state.isWebCabOpen);
+  const hideWebTabBar = Platform.OS === 'web' && !isWebCabOpen;
 
   const bottomInset = Math.max(insets.bottom, 8);
   const tabBarHeight = layout.tabBarHeight + insets.bottom;
@@ -22,15 +26,17 @@ export default function TabsLayout() {
         tabBarActiveTintColor: activeTint,
         tabBarInactiveTintColor: inactiveTint,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: {
-          height: tabBarHeight,
-          paddingTop: 8,
-          paddingBottom: bottomInset,
-          backgroundColor: theme.components.tabBar.bg,
-          borderTopWidth: primitives.borderWidth.structural,
-          borderTopColor: theme.components.tabBar.borderTop,
-          elevation: 8,
-        },
+        tabBarStyle: hideWebTabBar
+          ? { display: 'none' }
+          : {
+              height: tabBarHeight,
+              paddingTop: 8,
+              paddingBottom: bottomInset,
+              backgroundColor: theme.components.tabBar.bg,
+              borderTopWidth: primitives.borderWidth.structural,
+              borderTopColor: theme.components.tabBar.borderTop,
+              elevation: 8,
+            },
         tabBarLabelStyle: {
           fontFamily: theme.fonts.sansBold,
           fontSize: 12,

@@ -14,6 +14,7 @@ _expo_tmp/
 .env.*
 *.aab
 *.apk
+!public/downloads/*.apk
 *.der
 *.pem
 *.jks

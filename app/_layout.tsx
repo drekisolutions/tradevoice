@@ -17,6 +17,16 @@ import {
   Barlow_700Bold,
 } from '@expo-google-fonts/barlow';
 import {
+  Cinzel_400Regular,
+  Cinzel_700Bold,
+} from '@expo-google-fonts/cinzel';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
+import {
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
@@ -53,6 +63,12 @@ export default function RootLayout() {
     Barlow_500Medium,
     Barlow_600SemiBold,
     Barlow_700Bold,
+    Cinzel_400Regular,
+    Cinzel_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
     JetBrainsMono_500Medium,
     JetBrainsMono_700Bold,
   });

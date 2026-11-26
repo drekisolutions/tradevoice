@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +13,7 @@ import {
 import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
+  ArrowLeft,
   Calendar,
   CircleCheck,
   Cpu,
@@ -26,6 +28,10 @@ import {
   Wrench,
   X,
 } from 'lucide-react-native';
+
+import { WorkVoiceLandingPage } from '../../components/landing/WorkVoiceLandingPage';
+import { useWebCabStore } from '../../components/landing/webCabStore';
+import { drekiColors, drekiFonts } from '../../constants/drekiBrand';
 
 import {
   IndustrialButton,
@@ -117,6 +123,56 @@ function formatParseBadge(source: ParseSource): string {
 }
 
 export default function VoiceCabScreen() {
+  const isWebCabOpen = useWebCabStore((state) => state.isWebCabOpen);
+  const initFromUrl = useWebCabStore((state) => state.initFromUrl);
+  const openWebCab = useWebCabStore((state) => state.openWebCab);
+  const closeWebCab = useWebCabStore((state) => state.closeWebCab);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      initFromUrl();
+    }
+  }, [initFromUrl]);
+
+  if (Platform.OS === 'web' && !isWebCabOpen) {
+    return <WorkVoiceLandingPage onOpenWebCab={openWebCab} />;
+  }
+
+  return (
+    <View style={styles.webCabWrapper}>
+      {Platform.OS === 'web' ? (
+        <View style={styles.webCabTopStrip}>
+          <View style={styles.webCabBrandRow}>
+            <Image
+              source={require('../../assets/dreki-mark.png')}
+              style={styles.webCabMark}
+              accessibilityLabel="Dreki Solutions Dragon Mark"
+            />
+            <Text style={styles.webCabTitle}>WORKVOICE WEB CAB</Text>
+          </View>
+          <Pressable
+            onPress={closeWebCab}
+            accessibilityRole="button"
+            accessibilityLabel="Back to Founding Offer and Feedback"
+            style={styles.webCabBackBtn}
+          >
+            <ArrowLeft
+              size={14}
+              color={drekiColors.dragonGoldLight}
+              strokeWidth={2}
+            />
+            <Text style={styles.webCabBackText}>
+              Back to Founding Offer &amp; Feedback
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+      <VoiceCabContent />
+    </View>
+  );
+}
+
+function VoiceCabContent() {
   const theme = useTradeTheme();
   const router = useRouter();
   const isFocused = useIsFocused();
@@ -1560,6 +1616,55 @@ const styles = StyleSheet.create({
   webLinkText: {
     fontSize: 14,
     lineHeight: 18,
+  },
+  webCabWrapper: {
+    flex: 1,
+  },
+  webCabTopStrip: {
+    backgroundColor: drekiColors.obsidian,
+    borderBottomWidth: 1,
+    borderBottomColor: drekiColors.dragonGold,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  webCabBrandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  webCabMark: {
+    width: 24,
+    height: 24,
+    borderRadius: 4,
+  },
+  webCabTitle: {
+    fontFamily: drekiFonts.cinzelBold,
+    fontSize: 13,
+    lineHeight: 17,
+    letterSpacing: 1.0,
+    color: drekiColors.ivory,
+  },
+  webCabBackBtn: {
+    minHeight: 38,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    backgroundColor: drekiColors.charcoal,
+    borderWidth: 1,
+    borderColor: drekiColors.dragonGold25,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  webCabBackText: {
+    fontFamily: drekiFonts.interSemiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: drekiColors.dragonGoldLight,
   },
 });
 
