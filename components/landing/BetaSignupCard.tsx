@@ -88,12 +88,6 @@ function triggerApkDownload(): void {
   void Linking.openURL(WORKVOICE_LINKS.apkAbsoluteUrl);
 }
 
-function getStoreEmailLabel(platform: BetaPlatform): string {
-  if (platform === 'android') return 'Google Account (Gmail) for Play Store';
-  if (platform === 'ios') return 'Apple ID Email for TestFlight';
-  return 'Google Play / Apple ID Email';
-}
-
 export function BetaSignupCard({
   session,
   summary,
@@ -111,8 +105,6 @@ export function BetaSignupCard({
   const [firstName, setFirstName] = useState(session?.tester.firstName ?? '');
   const [shopName, setShopName] = useState(session?.tester.shopName ?? '');
   const [email, setEmail] = useState(session?.tester.email ?? '');
-  const [sameStoreEmail, setSameStoreEmail] = useState(true);
-  const [storeEmail, setStoreEmail] = useState(session?.tester.storeEmail ?? '');
   const [phone, setPhone] = useState(session?.tester.phone ?? '');
   const [primaryTrade, setPrimaryTrade] = useState<BetaTrade>(
     session?.tester.primaryTrade ?? 'plumbing'
@@ -139,32 +131,18 @@ export function BetaSignupCard({
     setPrimaryTrade(session.tester.primaryTrade);
     setRigCount(session.tester.rigCount);
     setRoofbidSent(Boolean(session.tester.interestedInRoofbid));
-    if (
-      session.tester.storeEmail &&
-      normalizeEmail(session.tester.storeEmail) !== normalizeEmail(session.tester.email)
-    ) {
-      setSameStoreEmail(false);
-      setStoreEmail(session.tester.storeEmail);
-    }
   }, [session]);
 
   const handleSubmit = async () => {
     const cleanFirst = firstName.trim();
     const cleanEmail = normalizeEmail(email);
-    const cleanStoreEmail = sameStoreEmail
-      ? cleanEmail
-      : normalizeEmail(storeEmail);
 
     if (!cleanFirst) {
       setErrorMsg('Enter your first name so we can tag your Founding Crew pass.');
       return;
     }
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMsg('Enter a valid email address for beta Pro unlock & store cutover.');
-      return;
-    }
-    if (!sameStoreEmail && (!cleanStoreEmail || !cleanStoreEmail.includes('@'))) {
-      setErrorMsg(`Enter a valid ${getStoreEmailLabel(platform)}.`);
+      setErrorMsg('Enter a valid email address for Founding Pro unlock.');
       return;
     }
 
@@ -175,7 +153,7 @@ export function BetaSignupCard({
         firstName: cleanFirst,
         shopName: shopName.trim(),
         email: cleanEmail,
-        storeEmail: cleanStoreEmail,
+        storeEmail: cleanEmail,
         testerOptIn: true,
         phone: phone.trim(),
         primaryTrade,
@@ -249,11 +227,12 @@ export function BetaSignupCard({
       <View style={[styles.offerCol, isWide && styles.offerColWide]}>
         <Text style={drekiTypography.kicker}>FOUNDING FIELD CREW · $0 TODAY</Text>
         <Text accessibilityRole="header" style={styles.offerTitle}>
-          Free Unlimited Pro Today. Earn a Full Year Free.
+          Direct Cab Install. Free Unlimited Pro Today.
         </Text>
         <Text style={styles.offerLead}>
-          Skip the app store waiting room. Join our direct field beta, run unlimited
-          voice-to-PDF invoices from your cab today, and lock in your permanent rate.
+          Download the signed Android APK or launch directly on iPhone Safari. Join our
+          founding field crew, run unlimited voice-to-PDF invoices from your cab today,
+          and lock in your permanent rate.
         </Text>
 
         <View style={styles.offerBullets}>
@@ -277,18 +256,17 @@ export function BetaSignupCard({
 
           <View style={[styles.offerBulletCard, styles.cutoverCard]}>
             <Text style={styles.cutoverHeading}>
-              3. Today vs. Official Store Cutover
+              3. Direct Android &amp; iPhone Access
             </Text>
             <Text style={styles.offerBulletBody}>
-              <Text style={styles.boldInline}>Today:</Text> Instant access via Signed
-              Android <Text style={styles.monoInline}>.apk</Text> + iPhone/Android Web
-              Truck-Cab.
+              <Text style={styles.boldInline}>Android:</Text> Direct signed{' '}
+              <Text style={styles.monoInline}>WorkVoice-v1.0.1.apk</Text> download right from
+              this page — install in 30 seconds.
             </Text>
             <Text style={styles.offerBulletBody}>
-              <Text style={styles.boldInline}>Official Store Cutover:</Text> You&apos;re
-              registered on our Official Tester Roster — as we roll out on Google Play and
-              Apple TestFlight / App Store, you get automatic store access and your
-              Founding Pro status + synced invoices carry over seamlessly.
+              <Text style={styles.boldInline}>iPhone / iPad:</Text> Full Voice-to-PDF
+              Truck-Cab runs directly in Safari and installs to your iPhone Home Screen in 2
+              taps, with your Founding Pro status &amp; synced invoices tied to your email.
             </Text>
           </View>
         </View>
@@ -309,7 +287,7 @@ export function BetaSignupCard({
             <View style={styles.statDivider} />
             <View style={styles.statCell}>
               <Text style={styles.statValue}>{summary.iosWaitlistCount}</Text>
-              <Text style={styles.statLabel}>TESTFLIGHT QUEUE</Text>
+              <Text style={styles.statLabel}>iOS CREW</Text>
             </View>
           </View>
         ) : null}
@@ -320,6 +298,53 @@ export function BetaSignupCard({
         <View style={[drekiCardStyles.goldTopCard, styles.formCard]}>
           {!showUnlocked ? (
             <View style={styles.formInner}>
+              {/* Instant Direct Downloads (Android APK + iPhone Safari Install) */}
+              <View style={styles.platformVault}>
+                <View style={styles.vaultTitleRow}>
+                  <Download size={16} color={drekiColors.emberOrange} strokeWidth={2} />
+                  <Text style={styles.vaultTitle}>DIRECT APP DOWNLOADS (v1.0.1)</Text>
+                </View>
+
+                <View style={styles.twoColInputs}>
+                  <Pressable
+                    onPress={triggerApkDownload}
+                    accessibilityRole="button"
+                    accessibilityLabel="Download Android APK v1.0.1"
+                    style={({ pressed }) => [
+                      styles.apkBtn,
+                      styles.halfInput,
+                      pressed && styles.submitBtnPressed,
+                    ]}
+                  >
+                    <Download size={16} color={drekiColors.obsidian} strokeWidth={2.2} />
+                    <Text style={styles.apkBtnText}>ANDROID .APK (v1.0.1)</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={onOpenWebCab}
+                    accessibilityRole="button"
+                    accessibilityLabel="Install on iPhone in Safari"
+                    style={({ pressed }) => [
+                      styles.iosLaunchBtn,
+                      styles.halfInput,
+                      pressed && styles.iosLaunchBtnPressed,
+                    ]}
+                  >
+                    <TabletSmartphone
+                      size={16}
+                      color={drekiColors.ivory}
+                      strokeWidth={2}
+                    />
+                    <Text style={styles.iosLaunchBtnText}>iPHONE / iOS INSTALL</Text>
+                  </Pressable>
+                </View>
+
+                <Text style={styles.stepItem}>
+                  Android: tap Download .APK and allow Chrome install. iPhone: tap iPhone /
+                  iOS Install → Share → &ldquo;Add to Home Screen&rdquo;.
+                </Text>
+              </View>
+
               <View style={styles.formHeaderRow}>
                 <View style={styles.formHeaderLeft}>
                   <Text style={drekiTypography.kicker}>20-SECOND REGISTRATION</Text>
@@ -390,7 +415,7 @@ export function BetaSignupCard({
                 </View>
               </View>
 
-              {/* Email + Store Cutover Email Checkbox */}
+              {/* Email */}
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>EMAIL (PRO UNLOCK &amp; UPDATES) *</Text>
                 <TextInput
@@ -403,49 +428,6 @@ export function BetaSignupCard({
                   accessibilityLabel="Email address"
                   style={styles.textInput}
                 />
-
-                <Pressable
-                  onPress={() => setSameStoreEmail((prev) => !prev)}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: sameStoreEmail }}
-                  style={styles.checkboxRow}
-                >
-                  <View
-                    style={[
-                      styles.checkboxBox,
-                      sameStoreEmail && styles.checkboxBoxChecked,
-                    ]}
-                  >
-                    {sameStoreEmail ? (
-                      <Check size={14} color={drekiColors.obsidian} strokeWidth={2.5} />
-                    ) : null}
-                  </View>
-                  <Text style={styles.checkboxLabel}>
-                    Use same email for Google Play / Apple TestFlight invite
-                  </Text>
-                </Pressable>
-
-                {!sameStoreEmail ? (
-                  <View style={styles.subFieldWrap}>
-                    <Text style={styles.fieldLabel}>
-                      {getStoreEmailLabel(platform).toUpperCase()} *
-                    </Text>
-                    <TextInput
-                      value={storeEmail}
-                      onChangeText={setStoreEmail}
-                      placeholder={
-                        platform === 'android'
-                          ? 'yourname@gmail.com'
-                          : 'your-apple-id@icloud.com'
-                      }
-                      placeholderTextColor={drekiColors.smoke}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      accessibilityLabel={getStoreEmailLabel(platform)}
-                      style={styles.textInput}
-                    />
-                  </View>
-                ) : null}
               </View>
 
               {/* Mobile Phone */}
@@ -454,7 +436,7 @@ export function BetaSignupCard({
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
-                  placeholder="(555) 234-5678 — text me the APK / store link"
+                  placeholder="(555) 234-5678 — optional SMS updates"
                   placeholderTextColor={drekiColors.smoke}
                   keyboardType="phone-pad"
                   accessibilityLabel="Mobile phone optional"
@@ -528,7 +510,7 @@ export function BetaSignupCard({
                 onPress={() => void handleSubmit()}
                 disabled={submitting}
                 accessibilityRole="button"
-                accessibilityLabel="Unlock founding access and join tester roster"
+                accessibilityLabel="Unlock founding pro access"
                 style={({ pressed }) => [
                   styles.submitBtn,
                   pressed && styles.submitBtnPressed,
@@ -540,7 +522,7 @@ export function BetaSignupCard({
                 ) : (
                   <>
                     <Text style={styles.submitBtnText}>
-                      UNLOCK DIRECT ACCESS &amp; JOIN ROSTER
+                      UNLOCK FOUNDING PRO ACCESS
                     </Text>
                     <ArrowRight size={17} color={drekiColors.obsidian} strokeWidth={2.2} />
                   </>
@@ -558,14 +540,13 @@ export function BetaSignupCard({
                       color={drekiColors.victoryGreenLight}
                       strokeWidth={2}
                     />
-                    <Text style={styles.rosterBadgeText}>OFFICIAL TESTER ROSTER</Text>
+                    <Text style={styles.rosterBadgeText}>FOUNDING FIELD CREW</Text>
                   </View>
                   <Text style={styles.unlockedTitle}>
                     Welcome aboard, {activeTester?.firstName}
                   </Text>
                   <Text style={styles.unlockedSub}>
-                    {activeTester?.email} · Store invite queued for{' '}
-                    {activeTester?.storeEmail || activeTester?.email}
+                    {activeTester?.email} · Unlimited Pro unlocked
                   </Text>
                 </View>
                 <Pressable
@@ -710,21 +691,21 @@ export function BetaSignupCard({
                 </View>
               ) : null}
 
-              {/* iPhone / iOS / Both TestFlight + Web Cab PWA */}
+              {/* iPhone / iOS / Both Direct Safari PWA */}
               {showIos ? (
                 <View style={[styles.platformVault, styles.iosVault]}>
                   <View style={styles.vaultTitleRow}>
                     <View style={styles.iosBadge}>
                       <Text style={styles.iosBadgeText}>
-                        PRIORITY iOS TESTFLIGHT INVITE LOCKED IN
+                        iPHONE DIRECT INSTALL (SAFARI)
                       </Text>
                     </View>
                   </View>
 
                   <Text style={styles.iosDesc}>
-                    Your Apple ID ({activeTester?.storeEmail || activeTester?.email}) is
-                    queued for our TestFlight &amp; App Store cutover. Run the full
-                    voice-to-PDF truck-cab right in Safari today:
+                    Your email ({activeTester?.email}) is unlocked for Founding Pro. Run
+                    the full voice-to-PDF truck-cab directly on your iPhone in Safari
+                    today:
                   </Text>
 
                   <Pressable

@@ -114,7 +114,7 @@ export const drekiTypography: {
 
 export const WORKVOICE_LINKS = {
   apkRelativePath: '/downloads/WorkVoice-v1.0.1.apk',
-  apkAbsoluteUrl: 'https://tradevoice-lovat.vercel.app/downloads/WorkVoice-v1.0.1.apk',
+  apkAbsoluteUrl: 'https://workvoice.dreki-solutions.ai/downloads/WorkVoice-v1.0.1.apk',
   roofbidUrl: 'https://roofbid.dreki-solutions.ai',
   supportEmail: 'dreki.solutions@gmail.com',
 } as const;
