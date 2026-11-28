@@ -17,8 +17,8 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "https://tradevoice-lovat.vercel.app"
-additional_redirect_urls = ["https://tradevoice-lovat.vercel.app/**", "tradevoice://**"]
+site_url = "https://workvoice.dreki-solutions.ai"
+additional_redirect_urls = ["https://workvoice.dreki-solutions.ai/**", "https://tradevoice-lovat.vercel.app/**", "tradevoice://**"]
 jwt_expiry = 3600
 enable_signup = true
 
