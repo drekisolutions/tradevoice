@@ -13,7 +13,8 @@
       "bundleIdentifier": "com.drekisolutions.tradevoice",
       "infoPlist": {
         "NSSpeechRecognitionUsageDescription": "Allow WorkVoice to use speech recognition to transcribe your voice job notes.",
-        "NSMicrophoneUsageDescription": "Allow WorkVoice to access your microphone so you can dictate job summaries into itemized invoices."
+        "NSMicrophoneUsageDescription": "Allow WorkVoice to access your microphone so you can dictate job summaries into itemized invoices.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
