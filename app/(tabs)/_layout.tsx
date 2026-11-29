@@ -12,7 +12,8 @@ export default function TabsLayout() {
   const theme = useTradeTheme();
   const insets = useSafeAreaInsets();
   const isWebCabOpen = useWebCabStore((state) => state.isWebCabOpen);
-  const hideWebTabBar = Platform.OS === 'web' && !isWebCabOpen;
+  const isStandaloneApp = useWebCabStore((state) => state.isStandaloneApp);
+  const hideWebTabBar = Platform.OS === 'web' && !isWebCabOpen && !isStandaloneApp;
 
   const bottomInset = Math.max(insets.bottom, 8);
   const tabBarHeight = layout.tabBarHeight + insets.bottom;

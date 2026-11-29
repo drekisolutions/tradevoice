@@ -31,6 +31,7 @@ import {
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
 
+import { useWebCabStore } from '../components/landing/webCabStore';
 import { useTradeTheme } from '../components/useTradeTheme';
 import {
   checkPremiumEntitlement,
@@ -48,6 +49,9 @@ export default function RootLayout() {
   const theme = useTradeTheme();
   const router = useRouter();
   const pathname = usePathname();
+
+  const isStandaloneApp = useWebCabStore((state) => state.isStandaloneApp);
+  const initWebCabFromUrl = useWebCabStore((state) => state.initFromUrl);
 
   const hasCompletedOnboarding = useTradeVoiceStore(
     (state) => state.hasCompletedOnboarding
@@ -150,12 +154,26 @@ export default function RootLayout() {
   }, [fontsLoaded, fontError, hydrated]);
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web') {
+      initWebCabFromUrl();
+    }
+  }, [initWebCabFromUrl]);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' && !isStandaloneApp) return;
     if (!hydrated || (!fontsLoaded && !fontError)) return;
     if (!hasCompletedOnboarding && !ONBOARDING_EXEMPT_ROUTES.has(pathname)) {
       router.replace('/onboarding');
     }
-  }, [fontsLoaded, fontError, hasCompletedOnboarding, hydrated, pathname, router]);
+  }, [
+    fontsLoaded,
+    fontError,
+    hasCompletedOnboarding,
+    hydrated,
+    isStandaloneApp,
+    pathname,
+    router,
+  ]);
 
   if (!fontsLoaded && !fontError) {
     return (

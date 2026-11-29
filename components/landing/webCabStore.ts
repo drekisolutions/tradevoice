@@ -1,7 +1,13 @@
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 
+import {
+  isStandalonePwa,
+  readCabQueryParam as readCabParamFromSearch,
+} from '../../lib/iosPwa';
+
 interface WebCabStoreState {
+  isStandaloneApp: boolean;
   isWebCabOpen: boolean;
   initializedFromUrl: boolean;
   initFromUrl: () => void;
@@ -24,34 +30,52 @@ function syncCabQueryParam(enabled: boolean): void {
   }
 }
 
-function readCabQueryParam(): boolean {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
-  try {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('cab') === '1';
-  } catch {
-    return false;
+function readInitialFlags(): { isStandaloneApp: boolean; isWebCabOpen: boolean } {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') {
+    return { isStandaloneApp: false, isWebCabOpen: false };
   }
+  const standalone = isStandalonePwa();
+  return {
+    isStandaloneApp: standalone,
+    isWebCabOpen: standalone || readCabParamFromSearch(),
+  };
 }
 
+const initialFlags = readInitialFlags();
+
 export const useWebCabStore = create<WebCabStoreState>((set, get) => ({
-  isWebCabOpen: readCabQueryParam(),
+  isStandaloneApp: initialFlags.isStandaloneApp,
+  isWebCabOpen: initialFlags.isWebCabOpen,
   initializedFromUrl: false,
 
   initFromUrl: () => {
     if (get().initializedFromUrl) return;
+    const nextFlags = readInitialFlags();
     set({
-      isWebCabOpen: readCabQueryParam(),
+      isStandaloneApp: nextFlags.isStandaloneApp,
+      isWebCabOpen: nextFlags.isWebCabOpen,
       initializedFromUrl: true,
     });
   },
 
   openWebCab: () => {
-    syncCabQueryParam(true);
-    set({ isWebCabOpen: true, initializedFromUrl: true });
+    const standalone = Platform.OS === 'web' ? isStandalonePwa() : false;
+    if (!standalone) {
+      syncCabQueryParam(true);
+    }
+    set({
+      isStandaloneApp: standalone,
+      isWebCabOpen: true,
+      initializedFromUrl: true,
+    });
   },
 
   closeWebCab: () => {
+    if (get().isStandaloneApp) {
+      // Standalone Home Screen app stays inside the full-screen Truck-Cab experience
+      set({ isWebCabOpen: true, initializedFromUrl: true });
+      return;
+    }
     syncCabQueryParam(false);
     set({ isWebCabOpen: false, initializedFromUrl: true });
   },

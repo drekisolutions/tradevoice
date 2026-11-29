@@ -49,6 +49,7 @@ export interface BetaSignupCardProps {
   summary: BetaPublicSummary | null;
   onSignupSuccess: (nextSession: BetaLocalSession) => void;
   onOpenWebCab: () => void;
+  onOpenIosInstall: () => void;
   onJumpToFeedback: () => void;
 }
 
@@ -93,6 +94,7 @@ export function BetaSignupCard({
   summary,
   onSignupSuccess,
   onOpenWebCab,
+  onOpenIosInstall,
   onJumpToFeedback,
 }: BetaSignupCardProps) {
   const { width } = useWindowDimensions();
@@ -321,7 +323,7 @@ export function BetaSignupCard({
                   </Pressable>
 
                   <Pressable
-                    onPress={onOpenWebCab}
+                    onPress={onOpenIosInstall}
                     accessibilityRole="button"
                     accessibilityLabel="Install on iPhone in Safari"
                     style={({ pressed }) => [
@@ -709,9 +711,9 @@ export function BetaSignupCard({
                   </Text>
 
                   <Pressable
-                    onPress={onOpenWebCab}
+                    onPress={onOpenIosInstall}
                     accessibilityRole="button"
-                    accessibilityLabel="Use on iPhone today and launch Web Truck-Cab"
+                    accessibilityLabel="Use on iPhone today — Add to Home Screen guide"
                     style={({ pressed }) => [
                       styles.iosLaunchBtn,
                       pressed && styles.iosLaunchBtnPressed,
@@ -723,7 +725,7 @@ export function BetaSignupCard({
                       strokeWidth={2}
                     />
                     <Text style={styles.iosLaunchBtnText}>
-                      USE ON iPHONE TODAY — LAUNCH WEB TRUCK-CAB
+                      USE ON iPHONE TODAY — iOS INSTALL GUIDE
                     </Text>
                   </Pressable>
 
@@ -732,11 +734,12 @@ export function BetaSignupCard({
                       2-STEP iPHONE HOME SCREEN INSTALL (SAFARI)
                     </Text>
                     <Text style={styles.stepItem}>
-                      1. Tap &ldquo;Launch Web Truck-Cab&rdquo; above inside iPhone Safari.
+                      1. Tap the button above inside iPhone Safari to open the
+                      install walkthrough.
                     </Text>
                     <Text style={styles.stepItem}>
                       2. Tap the Safari Share icon → &ldquo;Add to Home Screen&rdquo; for
-                      full-screen cab mode.
+                      the standalone full-screen app.
                     </Text>
                   </View>
                 </View>

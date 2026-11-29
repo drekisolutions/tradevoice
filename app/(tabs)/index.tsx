@@ -123,6 +123,7 @@ function formatParseBadge(source: ParseSource): string {
 }
 
 export default function VoiceCabScreen() {
+  const isStandaloneApp = useWebCabStore((state) => state.isStandaloneApp);
   const isWebCabOpen = useWebCabStore((state) => state.isWebCabOpen);
   const initFromUrl = useWebCabStore((state) => state.initFromUrl);
   const openWebCab = useWebCabStore((state) => state.openWebCab);
@@ -134,13 +135,16 @@ export default function VoiceCabScreen() {
     }
   }, [initFromUrl]);
 
-  if (Platform.OS === 'web' && !isWebCabOpen) {
+  if (Platform.OS === 'web' && !isWebCabOpen && !isStandaloneApp) {
     return <WorkVoiceLandingPage onOpenWebCab={openWebCab} />;
   }
 
+  const showWebCabBanner =
+    Platform.OS === 'web' && isWebCabOpen && !isStandaloneApp;
+
   return (
     <View style={styles.webCabWrapper}>
-      {Platform.OS === 'web' ? (
+      {showWebCabBanner ? (
         <View style={styles.webCabTopStrip}>
           <View style={styles.webCabBrandRow}>
             <Image

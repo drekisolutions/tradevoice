@@ -5,6 +5,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { showAlert } from './confirm';
+import { detectSmsPlatform } from './iosPwa';
 import {
   buildInvoiceHtml,
   buildSmsUri,
@@ -23,8 +24,69 @@ export interface ShareActionResult {
   error?: string;
 }
 
-function getSmsPlatform(): 'android' | 'ios' {
-  return Platform.OS === 'ios' ? 'ios' : 'android';
+export function getSmsPlatform(): 'android' | 'ios' {
+  return detectSmsPlatform(Platform.OS);
+}
+
+function printHtmlInWebIframe(html: string): Promise<boolean> {
+  if (typeof document === 'undefined') {
+    return Promise.resolve(false);
+  }
+
+  return new Promise((resolve) => {
+    try {
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.style.opacity = '0';
+      iframe.style.pointerEvents = 'none';
+      document.body.appendChild(iframe);
+
+      const frameWin = iframe.contentWindow;
+      const frameDoc = frameWin?.document;
+      if (!frameWin || !frameDoc) {
+        iframe.remove();
+        resolve(false);
+        return;
+      }
+
+      const cleanup = () => {
+        try {
+          frameWin.removeEventListener('afterprint', cleanup);
+        } catch {
+          // Ignore listener removal errors
+        }
+        if (iframe.parentNode) {
+          iframe.parentNode.removeChild(iframe);
+        }
+      };
+
+      frameWin.addEventListener('afterprint', cleanup);
+      setTimeout(cleanup, 60_000);
+
+      frameDoc.open();
+      frameDoc.write(html);
+      frameDoc.close();
+
+      setTimeout(() => {
+        try {
+          frameWin.focus();
+          frameWin.print();
+          resolve(true);
+        } catch {
+          cleanup();
+          resolve(false);
+        }
+      }, 120);
+    } catch {
+      resolve(false);
+    }
+  });
 }
 
 async function openUriOrCopyMessage(
@@ -87,7 +149,10 @@ export async function exportAndShareInvoicePdf(
     const html = buildInvoiceHtml(invoice, profile);
 
     if (Platform.OS === 'web') {
-      await Print.printAsync({ html });
+      const printedViaIframe = await printHtmlInWebIframe(html);
+      if (!printedViaIframe) {
+        await Print.printAsync({ html });
+      }
       return { ok: true, shared: true };
     }
 

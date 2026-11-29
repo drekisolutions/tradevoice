@@ -12,6 +12,7 @@ import {
 import { TabletSmartphone } from 'lucide-react-native';
 
 import { drekiColors, drekiFonts } from '../../constants/drekiBrand';
+import { shouldAutoOpenIosInstall } from '../../lib/iosPwa';
 import {
   fetchBetaPublicSummary,
   loadSavedBetaSession,
@@ -26,6 +27,7 @@ import { DrekiForgeFooter } from './DrekiForgeFooter';
 import { FieldFeedbackConsole } from './FieldFeedbackConsole';
 import { HeroTicketDemo } from './HeroTicketDemo';
 import { HexBackground } from './HexBackground';
+import { IosInstallModal } from './IosInstallModal';
 import { TrenchRealitySection } from './TrenchRealitySection';
 
 export interface WorkVoiceLandingPageProps {
@@ -45,6 +47,34 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
 
   const [session, setSession] = useState<BetaLocalSession | null>(null);
   const [summary, setSummary] = useState<BetaPublicSummary | null>(null);
+  const [iosInstallOpen, setIosInstallOpen] = useState<boolean>(() =>
+    Platform.OS === 'web' ? shouldAutoOpenIosInstall() : false
+  );
+
+  useEffect(() => {
+    if (Platform.OS === 'web' && shouldAutoOpenIosInstall()) {
+      setIosInstallOpen(true);
+    }
+  }, []);
+
+  const handleCloseIosInstall = useCallback(() => {
+    setIosInstallOpen(false);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('install')) {
+          url.searchParams.delete('install');
+          window.history.replaceState(
+            {},
+            '',
+            `${url.pathname}${url.search}${url.hash}`
+          );
+        }
+      } catch {
+        // Ignore history restriction
+      }
+    }
+  }, []);
 
   const refreshSummary = useCallback(async () => {
     const next = await fetchBetaPublicSummary();
@@ -222,6 +252,7 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
               summary={summary}
               onSignupSuccess={handleSignupSuccess}
               onOpenWebCab={onOpenWebCab}
+              onOpenIosInstall={() => setIosInstallOpen(true)}
               onJumpToFeedback={() => scrollToSection('feedback')}
             />
           </View>
@@ -242,6 +273,12 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
           <DrekiForgeFooter session={session} />
         </View>
       </ScrollView>
+
+      <IosInstallModal
+        visible={iosInstallOpen}
+        onClose={handleCloseIosInstall}
+        onOpenWebCab={onOpenWebCab}
+      />
     </View>
   );
 }
