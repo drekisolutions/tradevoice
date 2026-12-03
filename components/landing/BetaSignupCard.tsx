@@ -13,14 +13,9 @@ import {
 } from 'react-native';
 import {
   ArrowRight,
-  ArrowUpRight,
-  Award,
-  Check,
   CheckCircle2,
   Download,
-  ExternalLink,
   Smartphone,
-  Sparkles,
   TabletSmartphone,
 } from 'lucide-react-native';
 
@@ -32,11 +27,8 @@ import {
   drekiTypography,
 } from '../../constants/drekiBrand';
 import {
-  computeRewardProgress,
   normalizeEmail,
-  shouldShowRoofbidWhisper,
   submitBetaSignup,
-  submitRoofbidInterest,
   type BetaLocalSession,
   type BetaPlatform,
   type BetaPublicSummary,
@@ -50,7 +42,6 @@ export interface BetaSignupCardProps {
   onSignupSuccess: (nextSession: BetaLocalSession) => void;
   onOpenWebCab: () => void;
   onOpenIosInstall: () => void;
-  onJumpToFeedback: () => void;
 }
 
 const PLATFORM_OPTIONS: Array<{ id: BetaPlatform; label: string }> = [
@@ -95,7 +86,6 @@ export function BetaSignupCard({
   onSignupSuccess,
   onOpenWebCab,
   onOpenIosInstall,
-  onJumpToFeedback,
 }: BetaSignupCardProps) {
   const { width } = useWindowDimensions();
   const isWide = width >= 900;
@@ -117,11 +107,6 @@ export function BetaSignupCard({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [roofbidBusy, setRoofbidBusy] = useState(false);
-  const [roofbidSent, setRoofbidSent] = useState(
-    Boolean(session?.tester.interestedInRoofbid)
-  );
-  const [roofbidErr, setRoofbidErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session) return;
@@ -132,7 +117,6 @@ export function BetaSignupCard({
     setPhone(session.tester.phone);
     setPrimaryTrade(session.tester.primaryTrade);
     setRigCount(session.tester.rigCount);
-    setRoofbidSent(Boolean(session.tester.interestedInRoofbid));
   }, [session]);
 
   const handleSubmit = async () => {
@@ -140,11 +124,11 @@ export function BetaSignupCard({
     const cleanEmail = normalizeEmail(email);
 
     if (!cleanFirst) {
-      setErrorMsg('Enter your first name so we can tag your Founding Crew pass.');
+      setErrorMsg('Enter your first name.');
       return;
     }
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMsg('Enter a valid email address for Founding Pro unlock.');
+      setErrorMsg('Enter a valid email address.');
       return;
     }
 
@@ -181,84 +165,37 @@ export function BetaSignupCard({
     }
   };
 
-  const handleRoofbidWhisperClick = async () => {
-    if (!session) return;
-    setRoofbidErr(null);
-    setRoofbidBusy(true);
-    try {
-      const res = await submitRoofbidInterest({
-        email: session.tester.email,
-        companyName: session.tester.shopName,
-        testerToken: session.testerToken,
-      });
-      if (!res.ok) {
-        setRoofbidErr(res.error ?? 'Unable to record RoofBid interest right now.');
-        return;
-      }
-      setRoofbidSent(true);
-      onSignupSuccess({
-        ...session,
-        tester: {
-          ...session.tester,
-          interestedInRoofbid: true,
-        },
-        savedAt: new Date().toISOString(),
-      });
-    } finally {
-      setRoofbidBusy(false);
-    }
-  };
-
   const showUnlocked = Boolean(session && !isEditing);
   const activeTester = session?.tester;
-  const reward = computeRewardProgress(activeTester?.feedbackCount ?? 0);
   const showAndroid =
     activeTester?.devicePlatform === 'android' || activeTester?.devicePlatform === 'both';
   const showIos =
     activeTester?.devicePlatform === 'ios' || activeTester?.devicePlatform === 'both';
-  const showWhisper =
-    Boolean(activeTester) &&
-    shouldShowRoofbidWhisper(
-      activeTester?.primaryTrade ?? 'general',
-      activeTester?.rigCount ?? 'solo'
-    );
 
   return (
     <View style={[styles.grid, isWide && styles.gridWide]}>
-      {/* Left Column — Founding Offer & Official Store Cutover */}
+      {/* Left Column — Install path and tester list */}
       <View style={[styles.offerCol, isWide && styles.offerColWide]}>
-        <Text style={drekiTypography.kicker}>FOUNDING FIELD CREW · $0 TODAY</Text>
+        <Text style={drekiTypography.kicker}>HOW IT WORKS</Text>
         <Text accessibilityRole="header" style={styles.offerTitle}>
-          Direct Cab Install. Free Unlimited Pro Today.
+          Get early access.
         </Text>
         <Text style={styles.offerLead}>
-          Download the signed Android APK or launch directly on iPhone Safari. Join our
-          founding field crew, run unlimited voice-to-PDF invoices from your cab today,
-          and lock in your permanent rate.
+          Download the Android app or open WorkVoice on iPhone Safari. Join the tester
+          list for install steps and updates.
         </Text>
 
         <View style={styles.offerBullets}>
           <View style={styles.offerBulletCard}>
-            <Text style={styles.offerBulletHeading}>1. Unlimited Pro During Beta</Text>
+            <Text style={styles.offerBulletHeading}>1. Dictate the job</Text>
             <Text style={styles.offerBulletBody}>
-              No 2-invoice cap. Every registered Founding Crew email unlocks unlimited
-              invoices, PDF export, and missed-call lead templates immediately.
-            </Text>
-          </View>
-
-          <View style={styles.offerBulletCard}>
-            <Text style={styles.offerBulletHeading}>
-              2. Log 3 Field Reports → Earn 1 Full Year Free
-            </Text>
-            <Text style={styles.offerBulletBody}>
-              Submit 3+ bug reports, feature wishes, or integration votes below and lock in
-              1 Full Year of WorkVoice Pro Free (or 50% off for life when v1.0 exits beta).
+              Dictate the job, send a PDF, and use the missed-call templates.
             </Text>
           </View>
 
           <View style={[styles.offerBulletCard, styles.cutoverCard]}>
             <Text style={styles.cutoverHeading}>
-              3. Direct Android &amp; iPhone Access
+              2. Direct Android &amp; iPhone Access
             </Text>
             <Text style={styles.offerBulletBody}>
               <Text style={styles.boldInline}>Android:</Text> Direct signed{' '}
@@ -268,7 +205,8 @@ export function BetaSignupCard({
             <Text style={styles.offerBulletBody}>
               <Text style={styles.boldInline}>iPhone / iPad:</Text> Full Voice-to-PDF
               Truck-Cab runs directly in Safari and installs to your iPhone Home Screen in 2
-              taps, with your Founding Pro status &amp; synced invoices tied to your email.
+              taps. Create an account with your email so invoices can sync. An account does
+              not give you a paid plan.
             </Text>
           </View>
         </View>
@@ -276,20 +214,13 @@ export function BetaSignupCard({
         {summary && summary.ok ? (
           <View style={styles.liveStatsBar}>
             <View style={styles.statCell}>
-              <Text style={styles.statValue}>
-                {summary.registeredCrewCount} / {summary.foundingCap}
-              </Text>
-              <Text style={styles.statLabel}>CREW REGISTERED</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statCell}>
               <Text style={styles.statValue}>{summary.totalFeedbackCount}</Text>
               <Text style={styles.statLabel}>REPORTS LOGGED</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statCell}>
               <Text style={styles.statValue}>{summary.iosWaitlistCount}</Text>
-              <Text style={styles.statLabel}>iOS CREW</Text>
+              <Text style={styles.statLabel}>iOS SIGNUPS</Text>
             </View>
           </View>
         ) : null}
@@ -350,7 +281,7 @@ export function BetaSignupCard({
               <View style={styles.formHeaderRow}>
                 <View style={styles.formHeaderLeft}>
                   <Text style={drekiTypography.kicker}>20-SECOND REGISTRATION</Text>
-                  <Text style={styles.formTitle}>Claim Your Founding Crew Pass</Text>
+                  <Text style={styles.formTitle}>Get install steps and updates</Text>
                 </View>
                 {session ? (
                   <Pressable
@@ -419,7 +350,7 @@ export function BetaSignupCard({
 
               {/* Email */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>EMAIL (PRO UNLOCK &amp; UPDATES) *</Text>
+                <Text style={styles.fieldLabel}>EMAIL *</Text>
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
@@ -512,7 +443,7 @@ export function BetaSignupCard({
                 onPress={() => void handleSubmit()}
                 disabled={submitting}
                 accessibilityRole="button"
-                accessibilityLabel="Unlock founding pro access"
+                accessibilityLabel="Send me the install steps"
                 style={({ pressed }) => [
                   styles.submitBtn,
                   pressed && styles.submitBtnPressed,
@@ -524,7 +455,7 @@ export function BetaSignupCard({
                 ) : (
                   <>
                     <Text style={styles.submitBtnText}>
-                      UNLOCK FOUNDING PRO ACCESS
+                      SEND ME THE INSTALL STEPS
                     </Text>
                     <ArrowRight size={17} color={drekiColors.obsidian} strokeWidth={2.2} />
                   </>
@@ -542,13 +473,13 @@ export function BetaSignupCard({
                       color={drekiColors.victoryGreenLight}
                       strokeWidth={2}
                     />
-                    <Text style={styles.rosterBadgeText}>FOUNDING FIELD CREW</Text>
+                    <Text style={styles.rosterBadgeText}>YOU&apos;RE IN</Text>
                   </View>
                   <Text style={styles.unlockedTitle}>
                     Welcome aboard, {activeTester?.firstName}
                   </Text>
                   <Text style={styles.unlockedSub}>
-                    {activeTester?.email} · Unlimited Pro unlocked
+                    {activeTester?.email} · We&apos;ll send install steps.
                   </Text>
                 </View>
                 <Pressable
@@ -558,66 +489,6 @@ export function BetaSignupCard({
                 >
                   <Text style={styles.editDetailsText}>Edit Details</Text>
                 </Pressable>
-              </View>
-
-              {/* Founding Reward Progress Bar */}
-              <View
-                style={[
-                  styles.rewardBox,
-                  reward.unlocked && styles.rewardBoxUnlocked,
-                ]}
-              >
-                <View style={styles.rewardTopRow}>
-                  <View style={styles.rewardTitleRow}>
-                    <Award
-                      size={16}
-                      color={
-                        reward.unlocked
-                          ? drekiColors.victoryGreenLight
-                          : drekiColors.dragonGoldLight
-                      }
-                      strokeWidth={2}
-                    />
-                    <Text style={styles.rewardHeading}>
-                      {reward.unlocked
-                        ? '3/3 FOUNDING YEAR UNLOCKED'
-                        : `Founding Reward: ${reward.count} / ${reward.rewardTarget} Field Reports Logged`}
-                    </Text>
-                  </View>
-                  <Text
-                    style={[
-                      styles.rewardPct,
-                      reward.unlocked && styles.rewardPctUnlocked,
-                    ]}
-                  >
-                    {reward.percent}%
-                  </Text>
-                </View>
-
-                <View style={styles.progressTrack}>
-                  <View
-                    style={[
-                      styles.progressFill,
-                      {
-                        width: `${Math.max(reward.percent, reward.count > 0 ? 12 : 4)}%`,
-                        backgroundColor: reward.unlocked
-                          ? drekiColors.victoryGreen
-                          : drekiColors.dragonGold,
-                      },
-                    ]}
-                  />
-                </View>
-
-                <View style={styles.rewardBottomRow}>
-                  <Text style={styles.rewardHint}>
-                    {reward.unlocked
-                      ? 'Your 1 Year Free Pro + 50% Lifetime Rate Lock is permanently tied to your email.'
-                      : `Log ${reward.remaining} more report${reward.remaining === 1 ? '' : 's'} below to lock in 1 Full Year of Pro Free.`}
-                  </Text>
-                  <Pressable onPress={onJumpToFeedback} style={styles.jumpFeedbackBtn}>
-                    <Text style={styles.jumpFeedbackText}>Log Report →</Text>
-                  </Pressable>
-                </View>
               </View>
 
               {/* Android / Both Direct APK + QR */}
@@ -676,7 +547,8 @@ export function BetaSignupCard({
                           2. Allow Chrome &ldquo;Install unknown apps&rdquo; once when prompted.
                         </Text>
                         <Text style={styles.stepItem}>
-                          3. Sign in with your beta email inside Shop → Unlimited Pro unlocks automatically.
+                          3. Open Shop and create an account with your email if you want invoices
+                          backed up. This does not give you a paid plan.
                         </Text>
                       </View>
                     </View>
@@ -705,9 +577,8 @@ export function BetaSignupCard({
                   </View>
 
                   <Text style={styles.iosDesc}>
-                    Your email ({activeTester?.email}) is unlocked for Founding Pro. Run
-                    the full voice-to-PDF truck-cab directly on your iPhone in Safari
-                    today:
+                    Your email ({activeTester?.email}) is saved. Run the full
+                    voice-to-PDF truck-cab directly on your iPhone in Safari today:
                   </Text>
 
                   <Pressable
@@ -742,82 +613,6 @@ export function BetaSignupCard({
                       the standalone full-screen app.
                     </Text>
                   </View>
-                </View>
-              ) : null}
-
-              {/* Subtle RoofBid AI Placement #1 — Conditional Trade/Crew Whisper */}
-              {showWhisper ? (
-                <View style={styles.roofbidWhisper}>
-                  <View style={styles.whisperHeader}>
-                    <Sparkles
-                      size={15}
-                      color={drekiColors.dragonGoldLight}
-                      strokeWidth={1.75}
-                    />
-                    <Text style={styles.whisperKicker}>
-                      ROOFING &amp; MULTI-CREW PILOT · 5 FOUNDING SPOTS
-                    </Text>
-                  </View>
-                  <Text style={styles.whisperBody}>
-                    Running roofing or exterior crews? Dreki Solutions is opening 5 Founding
-                    Company spots for <Text style={styles.boldInline}>RoofBid AI</Text> —
-                    calibrated roof section takeoffs, pitch/waste/margin worksheets &amp;
-                    automated bid ops.
-                  </Text>
-
-                  <View style={styles.whisperActions}>
-                    {roofbidSent ? (
-                      <View style={styles.whisperConfirmed}>
-                        <CheckCircle2
-                          size={15}
-                          color={drekiColors.victoryGreenLight}
-                          strokeWidth={2}
-                        />
-                        <Text style={styles.whisperConfirmedText}>
-                          RoofBid AI Founding Brief recorded for {activeTester?.email}.
-                        </Text>
-                      </View>
-                    ) : (
-                      <Pressable
-                        onPress={() => void handleRoofbidWhisperClick()}
-                        disabled={roofbidBusy}
-                        accessibilityRole="button"
-                        style={styles.whisperBtn}
-                      >
-                        {roofbidBusy ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={drekiColors.dragonGoldLight}
-                          />
-                        ) : (
-                          <>
-                            <Text style={styles.whisperBtnText}>
-                              Request RoofBid AI Founding Brief
-                            </Text>
-                            <ArrowUpRight
-                              size={14}
-                              color={drekiColors.dragonGoldLight}
-                              strokeWidth={2}
-                            />
-                          </>
-                        )}
-                      </Pressable>
-                    )}
-
-                    <Pressable
-                      onPress={() => void Linking.openURL(WORKVOICE_LINKS.roofbidUrl)}
-                      accessibilityRole="link"
-                      style={styles.whisperLinkBtn}
-                    >
-                      <Text style={styles.whisperLinkText}>Preview RoofBid AI</Text>
-                      <ExternalLink
-                        size={13}
-                        color={drekiColors.smokeLight}
-                        strokeWidth={1.75}
-                      />
-                    </Pressable>
-                  </View>
-                  {roofbidErr ? <Text style={styles.errorText}>{roofbidErr}</Text> : null}
                 </View>
               ) : null}
             </View>
@@ -1172,78 +967,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: drekiColors.dragonGoldLight,
   },
-  rewardBox: {
-    backgroundColor: drekiColors.inputBg,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: drekiColors.dragonGold25,
-    padding: 14,
-    gap: 10,
-  },
-  rewardBoxUnlocked: {
-    borderColor: drekiColors.victoryGreen,
-    backgroundColor: drekiColors.victoryGreen15,
-  },
-  rewardTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  rewardTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  rewardHeading: {
-    fontFamily: drekiFonts.interBold,
-    fontSize: 13,
-    lineHeight: 18,
-    color: drekiColors.ivory,
-  },
-  rewardPct: {
-    fontFamily: drekiFonts.monoBold,
-    fontSize: 13,
-    color: drekiColors.dragonGoldLight,
-    fontVariant: ['tabular-nums'],
-  },
-  rewardPctUnlocked: {
-    color: drekiColors.victoryGreenLight,
-  },
-  progressTrack: {
-    height: 8,
-    borderRadius: 99,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 99,
-  },
-  rewardBottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    flexWrap: 'wrap',
-  },
-  rewardHint: {
-    flex: 1,
-    fontFamily: drekiFonts.interRegular,
-    fontSize: 13,
-    lineHeight: 18,
-    color: drekiColors.smokeLight,
-  },
-  jumpFeedbackBtn: {
-    minHeight: 36,
-    justifyContent: 'center',
-  },
-  jumpFeedbackText: {
-    fontFamily: drekiFonts.interBold,
-    fontSize: 13,
-    color: drekiColors.dragonGoldLight,
-  },
   platformVault: {
     backgroundColor: drekiColors.inputBg,
     borderRadius: 8,
@@ -1397,76 +1120,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     color: drekiColors.steelBlueLight,
     marginBottom: 2,
-  },
-  roofbidWhisper: {
-    backgroundColor: drekiColors.dragonGold10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: drekiColors.dragonGold,
-    padding: 14,
-    gap: 10,
-  },
-  whisperHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  whisperKicker: {
-    fontFamily: drekiFonts.interBold,
-    fontSize: 11,
-    lineHeight: 15,
-    letterSpacing: 0.9,
-    color: drekiColors.dragonGoldLight,
-  },
-  whisperBody: {
-    fontFamily: drekiFonts.interRegular,
-    fontSize: 13,
-    lineHeight: 20,
-    color: drekiColors.ivory,
-  },
-  whisperActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 10,
-  },
-  whisperBtn: {
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    backgroundColor: drekiColors.charcoal,
-    borderWidth: 1,
-    borderColor: drekiColors.dragonGold,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  whisperBtnText: {
-    fontFamily: drekiFonts.interSemiBold,
-    fontSize: 13,
-    color: drekiColors.dragonGoldLight,
-  },
-  whisperConfirmed: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  whisperConfirmedText: {
-    fontFamily: drekiFonts.interSemiBold,
-    fontSize: 13,
-    color: drekiColors.victoryGreenLight,
-  },
-  whisperLinkBtn: {
-    minHeight: 44,
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  whisperLinkText: {
-    fontFamily: drekiFonts.interMedium,
-    fontSize: 13,
-    color: drekiColors.smokeLight,
   },
 });
 

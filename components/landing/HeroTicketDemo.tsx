@@ -22,7 +22,6 @@ import {
   drekiFonts,
   drekiTypography,
 } from '../../constants/drekiBrand';
-import type { BetaPublicSummary } from '../../lib/betaApi';
 import { calculateInvoiceTotals, formatCents } from '../../lib/invoiceMath';
 import {
   parseVoiceInvoiceLocal,
@@ -30,7 +29,6 @@ import {
 } from '../../lib/voiceParser';
 
 export interface HeroTicketDemoProps {
-  summary: BetaPublicSummary | null;
   onClaimAccess: () => void;
   onLogFeedback: () => void;
 }
@@ -42,7 +40,6 @@ const PRESET_TABS = [
 ] as const;
 
 export function HeroTicketDemo({
-  summary,
   onClaimAccess,
   onLogFeedback,
 }: HeroTicketDemoProps) {
@@ -68,17 +65,6 @@ export function HeroTicketDemo({
     () => calculateInvoiceTotals(parsedDemo.lineItems, 0),
     [parsedDemo.lineItems]
   );
-
-  const crewCounterText = useMemo(() => {
-    if (!summary || !summary.ok) {
-      return 'Founding Field Crew · 100 Spots Open';
-    }
-    const claimed = Math.max(0, summary.registeredCrewCount);
-    const cap = summary.foundingCap || 100;
-    return claimed > 0
-      ? `Founding Field Crew · ${claimed} / ${cap} Spots Claimed`
-      : `Founding Field Crew · ${cap} Spots Open`;
-  }, [summary]);
 
   return (
     <View style={[styles.heroGrid, isDesktop && styles.heroGridDesktop]}>
@@ -109,11 +95,11 @@ export function HeroTicketDemo({
         <View style={styles.trustRow}>
           <View style={styles.trustPill}>
             <CheckCircle2 size={14} color={drekiColors.victoryGreenLight} strokeWidth={2} />
-            <Text style={styles.trustPillText}>{crewCounterText}</Text>
+            <Text style={styles.trustPillText}>Join the tester list</Text>
           </View>
           <View style={styles.trustPill}>
             <Cpu size={14} color={drekiColors.dragonGoldLight} strokeWidth={1.75} />
-            <Text style={styles.trustPillText}>No Credit Card · Direct Beta Access</Text>
+            <Text style={styles.trustPillText}>Android and iPhone</Text>
           </View>
         </View>
 
@@ -121,13 +107,13 @@ export function HeroTicketDemo({
           <Pressable
             onPress={onClaimAccess}
             accessibilityRole="button"
-            accessibilityLabel="Claim free founding access"
+            accessibilityLabel="Get early access"
             style={({ pressed }) => [
               styles.primaryCta,
               pressed && styles.primaryCtaPressed,
             ]}
           >
-            <Text style={styles.primaryCtaText}>CLAIM FREE FOUNDING ACCESS</Text>
+            <Text style={styles.primaryCtaText}>GET EARLY ACCESS</Text>
             <ArrowRight size={17} color={drekiColors.obsidian} strokeWidth={2.2} />
           </Pressable>
 

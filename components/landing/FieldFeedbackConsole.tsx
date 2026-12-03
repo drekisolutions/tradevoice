@@ -24,7 +24,6 @@ import {
 } from '../../constants/drekiBrand';
 import {
   INTEGRATION_OPTIONS,
-  computeRewardProgress,
   normalizeEmail,
   submitFieldFeedback,
   type BetaLocalSession,
@@ -120,7 +119,7 @@ export function FieldFeedbackConsole({
     const cleanEmail = normalizeEmail(reporterEmail || session?.tester.email || '');
     if (!cleanEmail || !cleanEmail.includes('@')) {
       setErrorMsg(
-        'Enter your Founding Crew email so this report counts toward your 3/3 Free Year reward.'
+        'Enter the email you used on this page so we can file your report.'
       );
       return;
     }
@@ -192,13 +191,10 @@ export function FieldFeedbackConsole({
         setIntegrationNote('');
       }
 
-      const progress = computeRewardProgress(res.feedbackCount);
       setSuccessInfo({
-        message: progress.unlocked
-          ? 'Report logged — 3/3 Founding Year of WorkVoice Pro is UNLOCKED on your email!'
-          : `Report logged (${progress.count} / ${progress.rewardTarget}). ${progress.remaining} more to unlock 1 Full Year of Pro Free.`,
-        feedbackCount: progress.count,
-        unlocked: progress.unlocked,
+        message: 'Report logged. Thank you.',
+        feedbackCount: res.feedbackCount,
+        unlocked: false,
       });
       onFeedbackSuccess(res, cleanEmail);
     } finally {
@@ -206,7 +202,10 @@ export function FieldFeedbackConsole({
     }
   };
 
-  const currentReward = computeRewardProgress(session?.tester.feedbackCount ?? 0);
+  const reportsLogged = session?.tester.feedbackCount ?? 0;
+  const visibleIntegrations = INTEGRATION_OPTIONS.filter(
+    (opt) => opt.id !== 'roofbid_ai'
+  );
   const liveVotes = summary?.integrationVotes ?? {};
 
   return (
@@ -215,25 +214,13 @@ export function FieldFeedbackConsole({
         <View style={styles.sectionHeaderText}>
           <Text style={drekiTypography.kicker}>FIELD DISPATCH CONSOLE · DIRECT TO THE BUILDER</Text>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
-            Shape WorkVoice &amp; Unlock Your Founding Year
+            Shape WorkVoice
           </Text>
         </View>
 
-        <View
-          style={[
-            styles.progressPill,
-            currentReward.unlocked && styles.progressPillUnlocked,
-          ]}
-        >
-          <Text
-            style={[
-              styles.progressPillText,
-              currentReward.unlocked && styles.progressPillTextUnlocked,
-            ]}
-          >
-            {currentReward.unlocked
-              ? '3/3 FOUNDING YEAR UNLOCKED'
-              : `${currentReward.count} / ${currentReward.rewardTarget} REPORTS LOGGED`}
+        <View style={styles.progressPill}>
+          <Text style={styles.progressPillText}>
+            {reportsLogged} REPORTS LOGGED
           </Text>
         </View>
       </View>
@@ -323,23 +310,21 @@ export function FieldFeedbackConsole({
         {/* Reporter Email Input */}
         <View style={styles.emailBar}>
           <View style={styles.emailCol}>
-            <Text style={styles.fieldLabel}>
-              TESTER EMAIL (CREDITS YOUR 3/3 FOUNDING REWARD) *
-            </Text>
+            <Text style={styles.fieldLabel}>EMAIL *</Text>
             <TextInput
               value={reporterEmail}
               onChangeText={setReporterEmail}
-              placeholder="Same email you used to claim Founding Access"
+              placeholder="Your email"
               placeholderTextColor={drekiColors.smoke}
               keyboardType="email-address"
               autoCapitalize="none"
-              accessibilityLabel="Tester email for feedback credit"
+              accessibilityLabel="Your email"
               style={styles.textInput}
             />
           </View>
           {!session ? (
             <Pressable onPress={onJumpToOffer} style={styles.needSignupBtn}>
-              <Text style={styles.needSignupText}>Not registered yet? Claim Pass ↑</Text>
+              <Text style={styles.needSignupText}>Join the tester list</Text>
             </Pressable>
           ) : null}
         </View>
@@ -500,7 +485,7 @@ export function FieldFeedbackConsole({
                 VOTE FOR THE INTEGRATIONS YOU ACTUALLY USE (MULTI-SELECT)
               </Text>
               <View style={styles.integrationsGrid}>
-                {INTEGRATION_OPTIONS.map((opt) => {
+                {visibleIntegrations.map((opt) => {
                   const selected = selectedIntegrations.includes(opt.id);
                   const count = Number(liveVotes[opt.id] ?? 0);
                   return (
@@ -650,10 +635,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: drekiColors.dragonGold,
   },
-  progressPillUnlocked: {
-    backgroundColor: drekiColors.victoryGreen15,
-    borderColor: drekiColors.victoryGreen,
-  },
   progressPillText: {
     fontFamily: drekiFonts.monoBold,
     fontSize: 12,
@@ -661,9 +642,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     color: drekiColors.dragonGoldLight,
     fontVariant: ['tabular-nums'],
-  },
-  progressPillTextUnlocked: {
-    color: drekiColors.victoryGreenLight,
   },
   consoleCard: {
     padding: 22,
