@@ -47,7 +47,12 @@ import {
 } from '../../constants/theme';
 import { confirmAction, showAlert } from '../../lib/confirm';
 import { formatInvoiceNumber, remainingFreeInvoices } from '../../lib/invoiceMath';
-import { restorePurchases, syncPurchasesUser } from '../../lib/purchases';
+import { planAfterSignOut } from '../../lib/planResolution';
+import {
+  checkPremiumEntitlement,
+  restorePurchases,
+  syncPurchasesUser,
+} from '../../lib/purchases';
 import {
   invokeDeleteAccount,
   isSupabaseConfigured,
@@ -255,9 +260,11 @@ export default function SettingsScreen() {
 
       if (result.user && result.session) {
         setAuthUser(result.user.id, result.user.email ?? authEmail.trim());
-        await hydrateFromCloud(result.user.id);
         const hasPro = await syncPurchasesUser(result.user.id);
-        if (hasPro) {
+        const synced = await hydrateFromCloud(result.user.id, {
+          hasActiveRevenueCat: hasPro,
+        });
+        if (!synced && hasPro) {
           setPlan('premium');
         }
         setAuthPassword('');
@@ -281,7 +288,8 @@ export default function SettingsScreen() {
   const handleSyncNow = async () => {
     if (!userId) return;
     triggerHaptic('light');
-    const ok = await hydrateFromCloud(userId);
+    const hasPro = await checkPremiumEntitlement();
+    const ok = await hydrateFromCloud(userId, { hasActiveRevenueCat: hasPro });
     if (ok) {
       triggerHaptic('success');
       showAlert('Sync Complete', 'Your invoices, templates, and shop profile are up to date.');
@@ -294,14 +302,15 @@ export default function SettingsScreen() {
   const handleSignOut = async () => {
     const confirmed = await confirmAction(
       'Sign Out',
-      'Your local invoices remain on this device. Sign out of cloud backup?',
+      'Invoices stay on this phone. A tester grant turns off until you sign back in. An active Google Play subscription stays Pro.',
       'Sign Out'
     );
     if (!confirmed) return;
 
     await signOut();
+    const stillPro = await syncPurchasesUser(undefined).catch(() => false);
     setAuthUser(null, null);
-    await syncPurchasesUser(undefined).catch(() => false);
+    setPlan(planAfterSignOut(stillPro));
     triggerHaptic('light');
   };
 
@@ -991,6 +1000,14 @@ export default function SettingsScreen() {
                 </View>
               ) : (
                 <View style={styles.formStack}>
+                  <Text
+                    style={[
+                      theme.typography.body,
+                      { color: theme.colors.textSecondary },
+                    ]}
+                  >
+                    Tester Pro is granted to this account. Create it with the email on the tester list, then sign in on this phone. Until you do, a grant cannot reach this device.
+                  </Text>
                   <View style={styles.authToggleRow}>
                     {(['signin', 'signup'] as const).map((mode) => {
                       const active = authMode === mode;

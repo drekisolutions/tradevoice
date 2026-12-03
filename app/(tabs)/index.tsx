@@ -182,6 +182,7 @@ function VoiceCabContent() {
   const isFocused = useIsFocused();
 
   const plan = useTradeVoiceStore((state) => state.plan);
+  const userId = useTradeVoiceStore((state) => state.userId);
   const invoicesCreatedCount = useTradeVoiceStore(
     (state) => state.invoicesCreatedCount
   );
@@ -547,6 +548,41 @@ function VoiceCabContent() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.container}>
+          {!userId ? (
+            <Pressable
+              onPress={() => {
+                triggerHaptic('light');
+                router.push('/settings');
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Create an account so a tester grant can reach this phone"
+              style={({ pressed }) => [
+                styles.accountBanner,
+                {
+                  backgroundColor: theme.colors.bgAccentWash,
+                  borderColor: theme.colors.accentPrimary,
+                  opacity: pressed ? 0.85 : 1,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  theme.typography.label,
+                  { color: theme.colors.accentPrimary },
+                ]}
+              >
+                CREATE AN ACCOUNT
+              </Text>
+              <Text
+                style={[
+                  theme.typography.body,
+                  { color: theme.colors.textPrimary },
+                ]}
+              >
+                A tester grant reaches this phone only after you sign in. Until then you stay on the free invoice limit.
+              </Text>
+            </Pressable>
+          ) : null}
           {/* Rugged Dark Glare-Shield Cab Console */}
           <View
             style={[
@@ -1259,6 +1295,12 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxContentWidth,
     gap: primitives.space.lg,
+  },
+  accountBanner: {
+    borderRadius: primitives.radii.md,
+    borderWidth: primitives.borderWidth.structural,
+    padding: primitives.space.lg,
+    gap: primitives.space.xs,
   },
   cabConsole: {
     borderRadius: primitives.radii.md,

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { planOnAccountChange, resolveEffectivePlan } from '../lib/planResolution';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -194,7 +195,10 @@ export interface TradeVoiceState {
   deleteLeadTemplate: (id: string) => void;
   logLeadRecovery: (input: LogLeadRecoveryInput) => LeadRecoveryLog;
   updateLeadLogStatus: (logId: string, status: LeadLogStatus) => void;
-  hydrateFromCloud: (userId?: string) => Promise<boolean>;
+  hydrateFromCloud: (
+    userId?: string,
+    options?: { hasActiveRevenueCat?: boolean }
+  ) => Promise<boolean>;
   resetAllLocalData: () => void;
 }
 
@@ -225,6 +229,11 @@ export const useTradeVoiceStore = create<TradeVoiceState>()(
         set((state) => ({
           userId,
           userEmail: email,
+          plan: planOnAccountChange({
+            previousUserId: state.userId,
+            nextUserId: userId,
+            previousPlan: state.plan,
+          }),
           businessProfile: {
             ...state.businessProfile,
             user_id: userId ?? '',
@@ -510,7 +519,7 @@ export const useTradeVoiceStore = create<TradeVoiceState>()(
         }
       },
 
-      hydrateFromCloud: async (explicitUserId) => {
+      hydrateFromCloud: async (explicitUserId, options) => {
         const targetUserId = explicitUserId ?? get().userId;
         if (!targetUserId) return false;
 
@@ -524,11 +533,14 @@ export const useTradeVoiceStore = create<TradeVoiceState>()(
 
           const state = get();
 
-          // Merge plan & monotonic invoice counter
-          const mergedPlan: PlanTier =
-            cloud.profile?.plan === 'premium' || state.plan === 'premium'
-              ? 'premium'
-              : 'free';
+          // Cloud plan wins. A past plan_expires_at is already free, even
+          // if the expiry job has not flipped the row yet. RevenueCat is
+          // the only local signal allowed to keep Pro.
+          const mergedPlan: PlanTier = resolveEffectivePlan({
+            cloudPlan: cloud.profile?.plan === 'premium' ? 'premium' : 'free',
+            planExpiresAt: cloud.profile?.plan_expires_at ?? null,
+            hasActiveRevenueCat: options?.hasActiveRevenueCat === true,
+          });
 
           // Merge invoices by ID preferring newest updated_at
           const invoiceMap = new Map<string, Invoice>();

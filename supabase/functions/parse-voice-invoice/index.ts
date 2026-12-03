@@ -26,6 +26,19 @@ interface ParsedResult {
   parseSource: 'ai_edge' | 'local-regex';
 }
 
+function isPremiumProfile(profile: {
+  plan?: string | null;
+  plan_expires_at?: string | null;
+} | null): boolean {
+  if (profile?.plan !== 'premium') return false;
+  const rawExpiry = profile.plan_expires_at;
+  if (typeof rawExpiry === 'string' && rawExpiry) {
+    const expiresAt = Date.parse(rawExpiry);
+    if (!Number.isNaN(expiresAt) && expiresAt <= Date.now()) return false;
+  }
+  return true;
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -305,7 +318,7 @@ Deno.serve(async (req: Request) => {
   // Server-side quota check (Free users limited to FREE_INVOICE_LIMIT)
   const { data: profile, error: profileError } = await supabaseAdmin
     .from('profiles')
-    .select('plan, invoices_created_count')
+    .select('plan, invoices_created_count, plan_expires_at')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -313,7 +326,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'profile_lookup_failed' }, 500);
   }
 
-  const plan = profile?.plan === 'premium' ? 'premium' : 'free';
+  const plan = isPremiumProfile(profile) ? 'premium' : 'free';
   const invoicesCreatedCount = Number(profile?.invoices_created_count ?? 0);
 
   if (plan !== 'premium' && invoicesCreatedCount >= FREE_INVOICE_LIMIT) {

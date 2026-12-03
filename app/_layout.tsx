@@ -38,7 +38,8 @@ import {
   initPurchases,
   syncPurchasesUser,
 } from '../lib/purchases';
-import { getCurrentSession } from '../lib/supabase';
+import { planAfterSignOut } from '../lib/planResolution';
+import { readAuthSession } from '../lib/supabase';
 import { useTradeVoiceStore } from '../store/useTradeVoiceStore';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -116,19 +117,30 @@ export default function RootLayout() {
     async function bootstrapServices() {
       try {
         await initPurchases();
-        const session = await getCurrentSession();
+        const sessionRead = await readAuthSession();
         if (!active) return;
 
-        if (session?.user?.id) {
+        if (sessionRead.status === 'signed_in') {
+          const session = sessionRead.session;
           setAuthUser(session.user.id, session.user.email ?? null);
           const [syncedPro, activePro] = await Promise.all([
             syncPurchasesUser(session.user.id),
             checkPremiumEntitlement(),
           ]);
-          if (active && (syncedPro || activePro)) {
+          if (!active) return;
+          const rcPro = syncedPro || activePro;
+          const synced = await hydrateFromCloud(session.user.id, {
+            hasActiveRevenueCat: rcPro,
+          });
+          if (!active) return;
+          if (!synced && rcPro) {
             setPlan('premium');
           }
-          await hydrateFromCloud(session.user.id);
+        } else if (sessionRead.status === 'signed_out') {
+          setAuthUser(null, null);
+          const activePro = await checkPremiumEntitlement();
+          if (!active) return;
+          setPlan(planAfterSignOut(activePro));
         } else {
           const activePro = await checkPremiumEntitlement();
           if (active && activePro) {

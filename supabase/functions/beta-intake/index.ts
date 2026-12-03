@@ -272,11 +272,8 @@ async function handleSignup(
     savedRow = inserted as TesterRow;
   }
 
-  // Upgrade any existing auth.users profile matching email or store_email to Founding Pro.
-  await supabaseAdmin.rpc('upgrade_beta_tester_profile', { target_email: email });
-  if (storeEmail !== email) {
-    await supabaseAdmin.rpc('upgrade_beta_tester_profile', { target_email: storeEmail });
-  }
+  // Signup records interest only. It must not grant Pro.
+  // Named tester windows are grant_tester_pro(), service role only.
 
   return jsonResponse({
     ok: true,

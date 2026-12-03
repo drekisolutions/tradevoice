@@ -75,9 +75,49 @@ Deno.serve(async (req: Request) => {
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
+  let profileUpdate: {
+    plan: 'free' | 'premium';
+    plan_source: 'revenuecat' | 'tester_grant' | null;
+    plan_expires_at: string | null;
+  };
+
+  if (nextPlan === 'premium') {
+    profileUpdate = {
+      plan: 'premium',
+      plan_source: 'revenuecat',
+      plan_expires_at: null,
+    };
+  } else {
+    const nowIso = new Date().toISOString();
+    const { data: openGrant } = await supabaseAdmin
+      .from('tester_grants')
+      .select('ends_at')
+      .eq('user_id', appUserId)
+      .is('revoked_at', null)
+      .lte('starts_at', nowIso)
+      .gt('ends_at', nowIso)
+      .order('ends_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (typeof openGrant?.ends_at === 'string' && openGrant.ends_at) {
+      profileUpdate = {
+        plan: 'premium',
+        plan_source: 'tester_grant',
+        plan_expires_at: openGrant.ends_at,
+      };
+    } else {
+      profileUpdate = {
+        plan: 'free',
+        plan_source: null,
+        plan_expires_at: null,
+      };
+    }
+  }
+
   const { error } = await supabaseAdmin
     .from('profiles')
-    .update({ plan: nextPlan })
+    .update(profileUpdate)
     .eq('id', appUserId);
 
   if (error) {
