@@ -13,6 +13,7 @@ import type {
   LineItem,
   ParsedVoiceInvoice,
   ParseSource,
+  PlanSource,
   PlanTier,
   RecoveryChannel,
   TradeCategory,
@@ -129,17 +130,40 @@ export async function signOut(): Promise<{ error: string | null }> {
 }
 
 export async function getCurrentSession(): Promise<Session | null> {
+  const read = await readAuthSession();
+  return read.status === 'signed_in' ? read.session : null;
+}
+
+export type AuthSessionRead =
+  | { status: 'signed_in'; session: Session }
+  | { status: 'signed_out' }
+  | { status: 'unavailable' };
+
+/**
+ * Distinguishes a confirmed sign-out from a failed session read.
+ * A network error must not be treated as sign-out, or an offline
+ * launch would wipe a plan we cannot yet re-check.
+ */
+export async function readAuthSession(): Promise<AuthSessionRead> {
   const client = getSupabaseClient();
   if (!client) {
-    return null;
+    return { status: 'unavailable' };
   }
   try {
     const { data, error } = await client.auth.getSession();
-    if (error) return null;
-    return data.session ?? null;
+    if (error) return { status: 'unavailable' };
+    if (!data.session?.user) return { status: 'signed_out' };
+    return { status: 'signed_in', session: data.session };
   } catch {
-    return null;
+    return { status: 'unavailable' };
   }
+}
+
+function normalizePlanSource(raw: unknown): PlanSource | null {
+  if (raw === 'revenuecat' || raw === 'tester_grant' || raw === 'admin') {
+    return raw;
+  }
+  return null;
 }
 
 export interface CloudStatePayload {
@@ -237,6 +261,11 @@ export async function fetchCloudState(userId: string): Promise<CloudStatePayload
           id: String(rawProfile.id),
           plan: (rawProfile.plan === 'premium' ? 'premium' : 'free') as PlanTier,
           invoices_created_count: Math.max(0, Number(rawProfile.invoices_created_count ?? 0)),
+          plan_expires_at:
+            typeof rawProfile.plan_expires_at === 'string' && rawProfile.plan_expires_at
+              ? rawProfile.plan_expires_at
+              : null,
+          plan_source: normalizePlanSource(rawProfile.plan_source),
           created_at: String(rawProfile.created_at ?? new Date().toISOString()),
           updated_at: String(rawProfile.updated_at ?? new Date().toISOString()),
         }

@@ -30,6 +30,13 @@ import {
   triggerHaptic,
   useTradeTheme,
 } from '../components';
+import { showAlert } from '../lib/confirm';
+import { syncPurchasesUser } from '../lib/purchases';
+import {
+  isSupabaseConfigured,
+  signInWithEmail,
+  signUpWithEmail,
+} from '../lib/supabase';
 import {
   hitTargets,
   iconSizes,
@@ -60,8 +67,16 @@ export default function OnboardingScreen() {
   const invoicesCreatedCount = useTradeVoiceStore((s) => s.invoicesCreatedCount);
   const updateBusinessProfile = useTradeVoiceStore((s) => s.updateBusinessProfile);
   const completeOnboarding = useTradeVoiceStore((s) => s.completeOnboarding);
+  const setAuthUser = useTradeVoiceStore((s) => s.setAuthUser);
+  const setPlan = useTradeVoiceStore((s) => s.setPlan);
+  const hydrateFromCloud = useTradeVoiceStore((s) => s.hydrateFromCloud);
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [authMode, setAuthMode] = useState<'signup' | 'signin'>('signup');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const supabaseReady = isSupabaseConfigured();
   const [tradeName, setTradeName] = useState(businessProfile.trade_name);
   const [ownerName, setOwnerName] = useState(businessProfile.owner_name);
   const [tradeCategory, setTradeCategory] = useState<TradeCategory>(
@@ -85,6 +100,57 @@ export default function OnboardingScreen() {
     });
     triggerHaptic('light');
     setStep(3);
+  };
+
+  const handleAccountSubmit = async () => {
+    if (!authEmail.trim() || authPassword.length < 6) {
+      triggerHaptic('error');
+      showAlert(
+        'Check Credentials',
+        'Enter a valid email address and a password with at least 6 characters.'
+      );
+      return;
+    }
+
+    setAuthBusy(true);
+    try {
+      const result =
+        authMode === 'signin'
+          ? await signInWithEmail(authEmail, authPassword)
+          : await signUpWithEmail(authEmail, authPassword);
+
+      if (result.error) {
+        triggerHaptic('error');
+        showAlert(authMode === 'signin' ? 'Sign In Failed' : 'Sign Up Failed', result.error);
+        return;
+      }
+
+      if (result.user && result.session) {
+        setAuthUser(result.user.id, result.user.email ?? authEmail.trim());
+        const hasPro = await syncPurchasesUser(result.user.id);
+        const synced = await hydrateFromCloud(result.user.id, {
+          hasActiveRevenueCat: hasPro,
+        });
+        if (!synced && hasPro) {
+          setPlan('premium');
+        }
+        setAuthPassword('');
+        triggerHaptic('success');
+        setStep(4);
+        return;
+      }
+
+      if (result.user) {
+        triggerHaptic('success');
+        showAlert(
+          'Confirm Your Email',
+          'Check your inbox and confirm this address, then sign in here. A tester grant is tied to the account and reaches this phone only after you sign in.'
+        );
+        setAuthMode('signin');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
   };
 
   const handleFinishFree = () => {
@@ -139,12 +205,12 @@ export default function OnboardingScreen() {
               },
             ]}
           >
-            STEP {step} OF 3
+            STEP {step} OF 4
           </Text>
         </View>
 
         <View style={styles.progressRail}>
-          {[1, 2, 3].map((idx) => {
+          {[1, 2, 3, 4].map((idx) => {
             const activeOrDone = idx <= step;
             return (
               <View
@@ -566,6 +632,216 @@ export default function OnboardingScreen() {
                       { color: theme.colors.textPrimary },
                     ]}
                   >
+                    CREATE YOUR ACCOUNT
+                  </Text>
+                  <Text
+                    style={[
+                      theme.typography.body,
+                      { color: theme.colors.textSecondary },
+                    ]}
+                  >
+                    Tester Pro is granted to a named account. It cannot reach this phone until you sign in with that email. Invoices stay on this device only until then.
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.formCard,
+                    shadows.card,
+                    {
+                      backgroundColor: theme.colors.bgSurface,
+                      borderColor: theme.colors.borderDefault,
+                    },
+                  ]}
+                >
+                  {supabaseReady ? (
+                    <>
+                      <View style={styles.authToggleRow}>
+                        {(['signup', 'signin'] as const).map((mode) => {
+                          const active = authMode === mode;
+                          return (
+                            <Pressable
+                              key={mode}
+                              onPress={() => {
+                                triggerHaptic('light');
+                                setAuthMode(mode);
+                              }}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: active }}
+                              style={[
+                                styles.authTab,
+                                {
+                                  backgroundColor: active
+                                    ? primitives.colors.cabCharcoal
+                                    : theme.colors.bgCanvas,
+                                  borderColor: active
+                                    ? primitives.colors.cabCharcoal
+                                    : theme.colors.borderStrong,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.authTabText,
+                                  {
+                                    color: active
+                                      ? primitives.colors.chalkWhite
+                                      : theme.colors.textPrimary,
+                                    fontFamily: theme.fonts.sansBold,
+                                  },
+                                ]}
+                              >
+                                {mode === 'signup' ? 'Create account' : 'Sign in'}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+
+                      <View style={styles.fieldGroup}>
+                        <Text
+                          style={[theme.typography.label, { color: theme.colors.textMuted }]}
+                        >
+                          Email
+                        </Text>
+                        <View
+                          style={[
+                            styles.inputBox,
+                            {
+                              backgroundColor: theme.components.input.bg,
+                              borderColor: theme.components.input.border,
+                            },
+                          ]}
+                        >
+                          <TextInput
+                            value={authEmail}
+                            onChangeText={setAuthEmail}
+                            placeholder="you@shop.com"
+                            placeholderTextColor={theme.components.input.placeholder}
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            style={[
+                              styles.textInput,
+                              {
+                                color: theme.components.input.text,
+                                fontFamily: theme.fonts.sansMedium,
+                              },
+                            ]}
+                          />
+                        </View>
+                      </View>
+
+                      <View style={styles.fieldGroup}>
+                        <Text
+                          style={[theme.typography.label, { color: theme.colors.textMuted }]}
+                        >
+                          Password
+                        </Text>
+                        <View
+                          style={[
+                            styles.inputBox,
+                            {
+                              backgroundColor: theme.components.input.bg,
+                              borderColor: theme.components.input.border,
+                            },
+                          ]}
+                        >
+                          <TextInput
+                            value={authPassword}
+                            onChangeText={setAuthPassword}
+                            placeholder="6+ characters"
+                            placeholderTextColor={theme.components.input.placeholder}
+                            secureTextEntry
+                            autoCapitalize="none"
+                            style={[
+                              styles.textInput,
+                              {
+                                color: theme.components.input.text,
+                                fontFamily: theme.fonts.sansMedium,
+                              },
+                            ]}
+                          />
+                        </View>
+                      </View>
+                    </>
+                  ) : (
+                    <Text
+                      style={[
+                        theme.typography.body,
+                        { color: theme.colors.textSecondary },
+                      ]}
+                    >
+                      Cloud accounts are not configured in this build. You can keep going, and invoices stay on this phone.
+                    </Text>
+                  )}
+                </View>
+
+                <View style={styles.ctaStack}>
+                  {supabaseReady ? (
+                    <IndustrialButton
+                      label={authMode === 'signin' ? 'Sign In & Continue' : 'Create Account & Continue'}
+                      variant="primary"
+                      icon={Check}
+                      loading={authBusy}
+                      fullWidth
+                      uppercase={false}
+                      onPress={() => void handleAccountSubmit()}
+                    />
+                  ) : (
+                    <IndustrialButton
+                      label="Continue"
+                      variant="primary"
+                      iconRight={ArrowRight}
+                      fullWidth
+                      onPress={() => setStep(4)}
+                    />
+                  )}
+                  <Pressable
+                    onPress={() => {
+                      triggerHaptic('light');
+                      setStep(4);
+                    }}
+                    style={styles.backTextLink}
+                    accessibilityRole="button"
+                    accessibilityLabel="Continue without an account"
+                  >
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textMuted, textAlign: 'center' },
+                      ]}
+                    >
+                      Continue without an account. You stay on the free invoice limit until you sign in from Settings.
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setStep(2)}
+                    style={styles.backTextLink}
+                    accessibilityRole="button"
+                  >
+                    <Text
+                      style={[
+                        theme.typography.caption,
+                        { color: theme.colors.textMuted },
+                      ]}
+                    >
+                      Back to Shop Details
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
+
+            {step === 4 && (
+              <View style={styles.stepContainer}>
+                <View style={styles.stepIntro}>
+                  <Text
+                    style={[
+                      theme.typography.displayHero,
+                      { color: theme.colors.textPrimary },
+                    ]}
+                  >
                     {FREE_INVOICE_LIMIT} FREE INVOICES INCLUDED
                   </Text>
                   <Text
@@ -638,7 +914,7 @@ export default function OnboardingScreen() {
                     onPress={handleViewPro}
                   />
                   <Pressable
-                    onPress={() => setStep(2)}
+                    onPress={() => setStep(3)}
                     style={styles.backTextLink}
                     accessibilityRole="button"
                   >
@@ -648,7 +924,7 @@ export default function OnboardingScreen() {
                         { color: theme.colors.textMuted },
                       ]}
                     >
-                      Back to Shop Details
+                      Back to Account
                     </Text>
                   </Pressable>
                 </View>
@@ -807,6 +1083,23 @@ const styles = StyleSheet.create({
   },
   tradeChipText: {
     fontSize: 14,
+  },
+  authToggleRow: {
+    flexDirection: 'row',
+    gap: primitives.space.sm,
+  },
+  authTab: {
+    flex: 1,
+    minHeight: hitTargets.minCompact,
+    borderRadius: primitives.radii.sm,
+    borderWidth: primitives.borderWidth.structural,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: primitives.space.sm,
+  },
+  authTabText: {
+    fontSize: 14,
+    lineHeight: 18,
   },
   stepFooterRow: {
     flexDirection: 'row',

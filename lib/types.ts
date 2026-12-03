@@ -20,6 +20,8 @@ export type ParseSource =
 
 export type PlanTier = 'free' | 'premium';
 
+export type PlanSource = 'revenuecat' | 'tester_grant' | 'admin';
+
 export const FREE_INVOICE_LIMIT = 2;
 
 export interface LineItem {
@@ -58,6 +60,8 @@ export interface UserProfile {
   id: string;
   plan: PlanTier;
   invoices_created_count: number;
+  plan_expires_at?: string | null;
+  plan_source?: PlanSource | null;
   created_at: string;
   updated_at: string;
 }

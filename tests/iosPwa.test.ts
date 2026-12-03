@@ -5,11 +5,25 @@ import { buildSmsUri } from '../lib/invoiceMath.ts';
 import {
   detectIosWebEnvironment,
   detectSmsPlatform,
+  IOS_INSTALL_CANONICAL_URL,
+  IOS_INSTALL_QR_URL,
   isIosUserAgent,
   isStandalonePwa,
   readCabQueryParam,
   shouldAutoOpenIosInstall,
 } from '../lib/iosPwa.ts';
+
+describe('iPhone install link', () => {
+  it('copies the WorkVoice domain with ?install=ios so Safari opens the install sheet', () => {
+    assert.equal(
+      IOS_INSTALL_CANONICAL_URL,
+      'https://workvoice.dreki-solutions.ai/?install=ios'
+    );
+    assert.equal(IOS_INSTALL_QR_URL, IOS_INSTALL_CANONICAL_URL);
+    assert.equal(shouldAutoOpenIosInstall('?install=ios'), true);
+    assert.doesNotMatch(IOS_INSTALL_CANONICAL_URL, /vercel\.app/);
+  });
+});
 
 describe('isStandalonePwa detection', () => {
   it('returns true when navigator.standalone is true (iOS Home Screen app)', () => {

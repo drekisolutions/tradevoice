@@ -12,8 +12,8 @@ export interface StandaloneWindowLike {
   matchMedia?: (query: string) => { matches?: boolean } | null | undefined;
 }
 
-export const IOS_INSTALL_CANONICAL_URL = 'https://tradevoice-lovat.vercel.app';
-export const IOS_INSTALL_QR_URL = 'https://tradevoice-lovat.vercel.app/?install=ios';
+export const IOS_INSTALL_CANONICAL_URL = 'https://workvoice.dreki-solutions.ai/?install=ios';
+export const IOS_INSTALL_QR_URL = 'https://workvoice.dreki-solutions.ai/?install=ios';
 
 export function isIosUserAgent(
   userAgent?: string,
