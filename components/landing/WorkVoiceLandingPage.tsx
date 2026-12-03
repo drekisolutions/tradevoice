@@ -187,7 +187,7 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
                   accessibilityRole="button"
                   style={styles.navLinkBtn}
                 >
-                  <Text style={styles.navLinkText}>Founding Offer</Text>
+                  <Text style={styles.navLinkText}>Start here</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => scrollToSection('feedback')}
@@ -234,7 +234,6 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
             }}
           >
             <HeroTicketDemo
-              summary={summary}
               onClaimAccess={() => scrollToSection('signup')}
               onLogFeedback={() => scrollToSection('feedback')}
             />
@@ -253,7 +252,6 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
               onSignupSuccess={handleSignupSuccess}
               onOpenWebCab={onOpenWebCab}
               onOpenIosInstall={() => setIosInstallOpen(true)}
-              onJumpToFeedback={() => scrollToSection('feedback')}
             />
           </View>
 
@@ -270,7 +268,7 @@ export function WorkVoiceLandingPage({ onOpenWebCab }: WorkVoiceLandingPageProps
             />
           </View>
 
-          <DrekiForgeFooter session={session} />
+          <DrekiForgeFooter />
         </View>
       </ScrollView>
 

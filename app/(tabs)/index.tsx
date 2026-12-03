@@ -157,7 +157,7 @@ export default function VoiceCabScreen() {
           <Pressable
             onPress={closeWebCab}
             accessibilityRole="button"
-            accessibilityLabel="Back to Founding Offer and Feedback"
+            accessibilityLabel="Back to the WorkVoice site"
             style={styles.webCabBackBtn}
           >
             <ArrowLeft
@@ -166,7 +166,7 @@ export default function VoiceCabScreen() {
               strokeWidth={2}
             />
             <Text style={styles.webCabBackText}>
-              Back to Founding Offer &amp; Feedback
+              Back to the WorkVoice site
             </Text>
           </Pressable>
         </View>

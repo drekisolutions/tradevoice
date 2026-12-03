@@ -48,7 +48,6 @@ const NEXT_UP_ROADMAP = [
   'QuickBooks Online & Stripe / Square payment sync',
   'Saved parts & flat-rate supply house pricebooks',
   'Before/after jobsite photo attachments on PDFs',
-  'RoofBid AI scope-to-invoice handoff for roofing crews',
 ] as const;
 
 export function TrenchRealitySection() {
