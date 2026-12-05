@@ -874,7 +874,7 @@ export default function OnboardingScreen() {
                       '2 full Voice-to-PDF invoices (offline regex + AI cloud parsing)',
                       'Instant PDF export, SMS, and WhatsApp delivery',
                       '3 built-in missed-call quick-reply templates',
-                      'Upgrade anytime via Google Play: $129/yr (3-day free trial) or $14.99/mo',
+                      'Upgrade anytime to WorkVoice Pro in the Android app through Google Play',
                     ].map((line) => (
                       <View key={line} style={styles.checkRow}>
                         <View style={styles.checkIconCircle}>
@@ -906,7 +906,7 @@ export default function OnboardingScreen() {
                     onPress={handleFinishFree}
                   />
                   <IndustrialButton
-                    label="View Pro Plans ($129/yr • 3-Day Trial)"
+                    label="View Pro Plans"
                     variant="secondary"
                     icon={Zap}
                     fullWidth
