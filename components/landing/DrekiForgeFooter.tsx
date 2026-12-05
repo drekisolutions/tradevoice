@@ -57,6 +57,10 @@ export function DrekiForgeFooter() {
             <Text style={styles.subWordmark}>
               Veteran-Owned · Smarter Tools. Unfair Results.
             </Text>
+            {/* Business postal address. Draft: Brett confirms before merge. */}
+            <Text style={styles.subWordmark} accessibilityLabel="Business postal address">
+              13174 Hill Hwy, Manitou Beach, MI 49253
+            </Text>
           </View>
         </View>
 

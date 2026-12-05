@@ -31,7 +31,7 @@ const TERMS_SECTIONS = [
   {
     title: '2. Free Tier & Google Play Subscriptions',
     body:
-      'WorkVoice includes 2 free created invoices so you can test the full voice-to-PDF workflow. Unlimited invoicing, payment reminders, custom missed-call templates, Lead-Save History, and cloud sync require an active WorkVoice Pro subscription ($129.00/year with a 3-day free trial, or $14.99/month, or localized pricing displayed in Google Play).',
+      'WorkVoice includes 2 free created invoices so you can test the full voice-to-PDF workflow. Unlimited invoicing, payment reminders, custom missed-call templates, Lead-Save History, and cloud sync require an active WorkVoice Pro subscription at the price and trial terms shown in Google Play at the time of purchase.',
   },
   {
     title: '3. Auto-Renewal & Cancellation',

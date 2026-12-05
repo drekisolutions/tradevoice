@@ -18,6 +18,7 @@ import {
   Smartphone,
   TabletSmartphone,
 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 import {
   WORKVOICE_LINKS,
@@ -87,6 +88,7 @@ export function BetaSignupCard({
   onOpenWebCab,
   onOpenIosInstall,
 }: BetaSignupCardProps) {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const isWide = width >= 900;
 
@@ -369,10 +371,10 @@ export function BetaSignupCard({
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
-                  placeholder="(555) 234-5678 — optional SMS updates"
+                  placeholder="(555) 234-5678"
                   placeholderTextColor={drekiColors.smoke}
                   keyboardType="phone-pad"
-                  accessibilityLabel="Mobile phone optional"
+                  accessibilityLabel="Mobile phone, optional"
                   style={styles.textInput}
                 />
               </View>
@@ -461,6 +463,28 @@ export function BetaSignupCard({
                   </>
                 )}
               </Pressable>
+
+              {/* Consent at the signup button. Draft copy: needs Brett's OK before merge. */}
+              <Text style={styles.consentText}>
+                By tapping Send me the install steps, you agree to the{' '}
+                <Text
+                  onPress={() => router.push('/terms')}
+                  accessibilityRole="link"
+                  style={styles.consentLink}
+                >
+                  Terms of Service
+                </Text>{' '}
+                and{' '}
+                <Text
+                  onPress={() => router.push('/privacy')}
+                  accessibilityRole="link"
+                  style={styles.consentLink}
+                >
+                  Privacy Policy
+                </Text>
+                , and to get emails from Dreki Solutions about WorkVoice testing. You can
+                unsubscribe at any time. We do not send marketing texts.
+              </Text>
             </View>
           ) : (
             /* UNLOCKED STATE */
@@ -905,6 +929,17 @@ const styles = StyleSheet.create({
   },
   submitBtnDisabled: {
     opacity: 0.7,
+  },
+  consentText: {
+    fontFamily: drekiFonts.interRegular,
+    fontSize: 12,
+    lineHeight: 17,
+    color: drekiColors.smokeLight,
+  },
+  consentLink: {
+    fontFamily: drekiFonts.interSemiBold,
+    color: drekiColors.dragonGoldLight,
+    textDecorationLine: 'underline',
   },
   submitBtnText: {
     fontFamily: drekiFonts.interBold,

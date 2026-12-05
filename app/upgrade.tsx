@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -105,8 +106,11 @@ export default function UpgradeScreen() {
   const isAtQuota = plan !== 'premium' && invoicesCreatedCount >= FREE_INVOICE_LIMIT;
   const isAlreadyPro = plan === 'premium';
 
-  const annualPriceDisplay = annualPkg?.product?.priceString || '$129.00';
-  const monthlyPriceDisplay = monthlyPkg?.product?.priceString || '$14.99';
+  // Only show prices the store actually returned. No hardcoded fallback prices:
+  // web (incl. iPhone Safari) has no store, and the public price is not final.
+  const storeBillingAvailable = Platform.OS === 'android';
+  const annualPriceDisplay = annualPkg?.product?.priceString ?? 'See Google Play';
+  const monthlyPriceDisplay = monthlyPkg?.product?.priceString ?? 'See Google Play';
 
   const handleClose = () => {
     triggerHaptic('light');
@@ -256,8 +260,12 @@ export default function UpgradeScreen() {
               ]}
             >
               {isAtQuota
-                ? 'You have used your 2 free tickets. Start a 3-day free trial to keep dictating invoices and recovering missed calls.'
-                : 'One flat Google Play plan for solo owner-operators. Zero per-seat fees, zero dispatch bloat.'}
+                ? storeBillingAvailable
+                  ? 'You have used your 2 free tickets. Start a 3-day free trial to keep dictating invoices and recovering missed calls.'
+                  : 'You have used your 2 free tickets. WorkVoice Pro plans are available in the Android app through Google Play.'
+                : storeBillingAvailable
+                  ? 'One flat Google Play plan for solo owner-operators. Zero per-seat fees, zero dispatch bloat.'
+                  : 'WorkVoice Pro plans are available in the Android app through Google Play. Plans for iPhone and the web are not available yet.'}
             </Text>
           </View>
 
@@ -311,7 +319,9 @@ export default function UpgradeScreen() {
             ))}
           </View>
 
-          {/* Selectable Plan Cards */}
+          {/* Selectable Plan Cards (Android store only) */}
+          {storeBillingAvailable ? (
+          <>
           <View style={styles.plansStack}>
             {/* Annual Plan */}
             <Pressable
@@ -346,7 +356,7 @@ export default function UpgradeScreen() {
                       { fontFamily: theme.fonts.monoBold },
                     ]}
                   >
-                    BEST VALUE • SAVE 28%
+                    BEST VALUE
                   </Text>
                 </View>
                 <View
@@ -399,7 +409,7 @@ export default function UpgradeScreen() {
                   { fontFamily: theme.fonts.sansMedium },
                 ]}
               >
-                Includes 3-Day Free Trial • Equivalent to $10.75/mo
+                Includes 3-Day Free Trial
               </Text>
             </Pressable>
 
@@ -512,9 +522,12 @@ export default function UpgradeScreen() {
               onPress={handleRestore}
             />
           </View>
+          </>
+          ) : null}
 
           {/* Google Play Auto-Renewal Disclosure & Legal Links */}
           <View style={styles.disclosureBox}>
+            {storeBillingAvailable ? (
             <Text
               style={[
                 styles.disclosureText,
@@ -523,6 +536,7 @@ export default function UpgradeScreen() {
             >
               Payment will be charged to your Google Play account at confirmation of purchase (or after the 3-day free trial for Annual Pro). Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period in Google Play Subscriptions.
             </Text>
+            ) : null}
 
             <View style={styles.legalLinksRow}>
               <Pressable

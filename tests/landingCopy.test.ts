@@ -122,3 +122,31 @@ describe('public landing copy', () => {
     assert.match(feedback, /email:\s*cleanEmail/);
   });
 });
+
+describe('iPhone tester page fixes (Dec 4, 2026)', () => {
+  it('shows consent, links Terms and Privacy at the signup button, and drops SMS wording', () => {
+    const signup = read('components/landing/BetaSignupCard.tsx');
+    assert.match(signup, /By tapping Send me the install steps, you agree to the/);
+    assert.match(signup, /router\.push\('\/terms'\)/);
+    assert.match(signup, /router\.push\('\/privacy'\)/);
+    assert.match(signup, /We do not send marketing texts\./);
+    assert.doesNotMatch(signup, /SMS updates/i);
+  });
+
+  it('shows the business postal address in the footer', () => {
+    const footer = read('components/landing/DrekiForgeFooter.tsx');
+    assert.match(footer, /13174 Hill Hwy, Manitou Beach, MI 49253/);
+  });
+
+  it('ships no hardcoded subscription prices in app screens', () => {
+    for (const file of ['app/upgrade.tsx', 'app/onboarding.tsx', 'app/terms.tsx', 'app/(tabs)/settings.tsx']) {
+      assert.doesNotMatch(read(file), /\$\d+(\.\d{2})?\s*(\/|per)?\s*(yr|year|mo|month)|\$129|\$14\.99|\$10\.75/i, file);
+    }
+  });
+
+  it('hides plan cards and the Google Play purchase disclosure off Android', () => {
+    const upgrade = read('app/upgrade.tsx');
+    assert.match(upgrade, /const storeBillingAvailable = Platform\.OS === 'android';/);
+    assert.match(upgrade, /\{storeBillingAvailable \? \(\s*<>\s*<View style=\{styles\.plansStack\}>/);
+  });
+});
