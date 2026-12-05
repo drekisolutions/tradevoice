@@ -23,7 +23,8 @@ export function confirmAction(
   title: string,
   message: string,
   confirmLabel = 'Confirm',
-  destructive = false
+  destructive = false,
+  cancelLabel = 'Cancel'
 ): Promise<boolean> {
   if (Platform.OS === 'web') {
     if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
@@ -46,7 +47,7 @@ export function confirmAction(
       message,
       [
         {
-          text: 'Cancel',
+          text: cancelLabel,
           style: 'cancel',
           onPress: () => settle(false),
         },

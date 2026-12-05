@@ -52,6 +52,7 @@ import {
   shadows,
 } from '../../constants/theme';
 import { showAlert } from '../../lib/confirm';
+import { confirmSentAfterCompose } from '../../lib/sendStatus';
 import {
   calculateInvoiceTotals,
   formatCents,
@@ -492,18 +493,18 @@ function VoiceCabContent() {
       } else if (channel === 'sms') {
         const res = await sendInvoiceViaSms(persisted, businessProfile);
         if (res.ok) {
-          if (persisted.status === 'draft') {
-            setInvoiceStatus(persisted.id, 'sent');
-          }
           triggerHaptic('success');
+          setDispatchBusy(null);
+          const nextStatus = await confirmSentAfterCompose(persisted.invoice_number, res, persisted.status);
+          if (nextStatus) setInvoiceStatus(persisted.id, nextStatus);
         }
       } else {
         const res = await sendInvoiceViaWhatsApp(persisted, businessProfile);
         if (res.ok) {
-          if (persisted.status === 'draft') {
-            setInvoiceStatus(persisted.id, 'sent');
-          }
           triggerHaptic('success');
+          setDispatchBusy(null);
+          const nextStatus = await confirmSentAfterCompose(persisted.invoice_number, res, persisted.status);
+          if (nextStatus) setInvoiceStatus(persisted.id, nextStatus);
         }
       }
     } finally {

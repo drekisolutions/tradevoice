@@ -48,6 +48,7 @@ import {
   shadows,
 } from '../../constants/theme';
 import { confirmAction, showAlert } from '../../lib/confirm';
+import { confirmSentAfterCompose } from '../../lib/sendStatus';
 import {
   calculateInvoiceTotals,
   formatCents,
@@ -239,10 +240,10 @@ export default function InvoiceDetailScreen() {
     try {
       const res = await sendInvoiceViaSms(invoice, businessProfile);
       if (res.ok) {
-        if (invoice.status === 'draft') {
-          setInvoiceStatus(invoice.id, 'sent');
-        }
         triggerHaptic('success');
+        setBusyChannel(null);
+        const nextStatus = await confirmSentAfterCompose(invoice.invoice_number, res, invoice.status);
+        if (nextStatus) setInvoiceStatus(invoice.id, nextStatus);
       }
     } finally {
       setBusyChannel(null);
@@ -254,10 +255,10 @@ export default function InvoiceDetailScreen() {
     try {
       const res = await sendInvoiceViaWhatsApp(invoice, businessProfile);
       if (res.ok) {
-        if (invoice.status === 'draft') {
-          setInvoiceStatus(invoice.id, 'sent');
-        }
         triggerHaptic('success');
+        setBusyChannel(null);
+        const nextStatus = await confirmSentAfterCompose(invoice.invoice_number, res, invoice.status);
+        if (nextStatus) setInvoiceStatus(invoice.id, nextStatus);
       }
     } finally {
       setBusyChannel(null);
