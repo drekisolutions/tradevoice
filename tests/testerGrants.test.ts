@@ -126,3 +126,24 @@ describe('server readers honor plan_expires_at', () => {
     assert.match(source, /tester_grants/);
   });
 });
+
+describe('tester grants need a confirmed email', () => {
+  const confirmed = read(
+    'supabase/migrations/20261205000004_tester_grant_requires_confirmed_email.sql'
+  );
+  const grant = functionBody(confirmed, 'grant_tester_pro');
+
+  it('matches only accounts whose email is confirmed', () => {
+    assert.match(grant, /u\.email_confirmed_at\s+is\s+not\s+null/i);
+  });
+
+  it('refuses an unconfirmed account with a clear error', () => {
+    assert.match(grant, /has not confirmed its email yet/i);
+  });
+
+  it('keeps the service_role-only gate and the paid-plan guard', () => {
+    assert.match(grant, /security\s+definer/i);
+    assert.match(grant, /service_role only/i);
+    assert.match(grant, /left_existing_paid_plan/i);
+  });
+});

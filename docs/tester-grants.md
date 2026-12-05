@@ -11,7 +11,7 @@ Before applying the migration, open Integrations → Cron and enable it. The mig
 ## Add a tester
 
 1. The tester creates an account in the app (onboarding step 3, or Settings → Create account) and signs in on the phone they will use. iPhone testers do this inside the Home Screen app, not only in Safari.
-2. In Supabase → Authentication → Users, confirm that email exists.
+2. In Supabase → Authentication → Users, confirm that email exists and shows a **Confirmed** date. The tester must tap the link in their signup email first.
 3. Grant Pro until the end of the test. Use a timestamp with a timezone:
 
 ```sql
@@ -28,6 +28,8 @@ select public.grant_tester_pro(
 If the result says `left_existing_paid_plan`, the account already has Play Pro or a manual grant with no end date. The row is still saved in `tester_grants`, and the paid plan is left alone.
 
 The function refuses an unknown email. There is no grant-by-email before the account exists, so a stranger cannot register that address and collect the grant.
+
+It also refuses an account that has not confirmed its email (error: `has not confirmed its email yet`). Without that check, someone who signed up first with the tester's address could collect the grant without owning the inbox. If several accounts share the address, the newest confirmed one gets it. This only protects anything while **Authentication → Sign In / Providers → Email → Confirm email** is ON in Supabase.
 
 ## See current grants
 
