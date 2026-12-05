@@ -44,6 +44,7 @@ import {
 } from '../lib/purchases';
 import { FREE_INVOICE_LIMIT } from '../lib/types';
 import { useTradeVoiceStore } from '../store/useTradeVoiceStore';
+import { formatUsd, PRICE_ANNUAL_USD, PRICE_MONTHLY_USD } from '../lib/pricing';
 
 const PRO_FEATURES = [
   {
@@ -106,11 +107,14 @@ export default function UpgradeScreen() {
   const isAtQuota = plan !== 'premium' && invoicesCreatedCount >= FREE_INVOICE_LIMIT;
   const isAlreadyPro = plan === 'premium';
 
-  // Only show prices the store actually returned. No hardcoded fallback prices:
-  // web (incl. iPhone Safari) has no store, and the public price is not final.
+  // Prices render only inside the Android plan cards below. The store price wins;
+  // the configured fallback (lib/pricing, set per build) covers offerings that
+  // are still loading. Web (incl. iPhone Safari) never shows a price.
   const storeBillingAvailable = Platform.OS === 'android';
-  const annualPriceDisplay = annualPkg?.product?.priceString ?? 'See Google Play';
-  const monthlyPriceDisplay = monthlyPkg?.product?.priceString ?? 'See Google Play';
+  const annualPriceDisplay =
+    annualPkg?.product?.priceString ?? formatUsd(PRICE_ANNUAL_USD, true);
+  const monthlyPriceDisplay =
+    monthlyPkg?.product?.priceString ?? formatUsd(PRICE_MONTHLY_USD);
 
   const handleClose = () => {
     triggerHaptic('light');
