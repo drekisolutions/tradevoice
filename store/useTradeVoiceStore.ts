@@ -13,6 +13,7 @@ import {
   syncCloudInvoicesCreatedCount,
   updateCloudLeadLogStatus,
   upsertCloudInvoice,
+  upsertCloudInvoiceResult,
   upsertCloudLeadTemplate,
   upsertCloudProfile,
 } from '../lib/supabase';
@@ -319,7 +320,17 @@ export const useTradeVoiceStore = create<TradeVoiceState>()(
         });
 
         if (state.userId) {
-          void upsertCloudInvoice(state.userId, invoice);
+          void upsertCloudInvoiceResult(state.userId, invoice).then((result) => {
+            if (result !== 'free_limit') return;
+            // The server refused a new invoice past the free limit. Keep the
+            // local copy (the user typed it), but raise the local count so the
+            // next create opens the paywall. The plan itself is corrected by
+            // hydrateFromCloud, not here, so a purchase still in flight is not
+            // undone.
+            set((s) => ({
+              invoicesCreatedCount: Math.max(s.invoicesCreatedCount, FREE_INVOICE_LIMIT),
+            }));
+          });
           void upsertCloudProfile(state.userId, {
             ...nextBusinessProfile,
             invoices_created_count: nextInvoicesCreatedCount,

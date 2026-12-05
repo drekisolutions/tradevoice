@@ -1,4 +1,5 @@
 import 'react-native-url-polyfill/auto';
+import { classifyInvoiceWriteError, type CloudInvoiceWriteResult } from './invoiceLimit';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type Session, type SupabaseClient, type User } from '@supabase/supabase-js';
@@ -416,8 +417,16 @@ export async function syncCloudInvoicesCreatedCount(
 }
 
 export async function upsertCloudInvoice(userId: string, invoice: Invoice): Promise<boolean> {
+  return (await upsertCloudInvoiceResult(userId, invoice)) === 'ok';
+}
+
+/** Like upsertCloudInvoice, but tells a server free-limit block apart from other failures. */
+export async function upsertCloudInvoiceResult(
+  userId: string,
+  invoice: Invoice
+): Promise<CloudInvoiceWriteResult> {
   const client = getSupabaseClient();
-  if (!client || !userId) return false;
+  if (!client || !userId) return 'error';
 
   try {
     const { error } = await client.from('invoices').upsert(
@@ -442,9 +451,9 @@ export async function upsertCloudInvoice(userId: string, invoice: Invoice): Prom
       },
       { onConflict: 'id' }
     );
-    return !error;
+    return classifyInvoiceWriteError(error);
   } catch {
-    return false;
+    return 'error';
   }
 }
 
